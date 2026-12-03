@@ -2,8 +2,10 @@ services:
   - type: web
     name: chidiya-udd
     env: node
+    branch: main
     buildCommand: npm install
     startCommand: node server.js
+    autoDeploy: yes
     envVars:
       - key: PORT
         sync: false
