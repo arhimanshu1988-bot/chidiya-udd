@@ -151,6 +151,19 @@ input:focus{border-color:var(--orange);}
 #g-swipe-hint{color:rgba(255,255,255,.18);font-size:.72rem;font-weight:700;
   letter-spacing:1.5px;text-align:center;padding:6px 16px 18px;flex-shrink:0;}
 
+/* Direction chips */
+#g-dirs{display:flex;gap:6px;justify-content:center;padding:4px 12px 6px;width:100%;flex-shrink:0;}
+.dir-chip{flex:1;max-width:76px;text-align:center;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;padding:5px 4px;font-size:.72rem;font-weight:700;
+  color:rgba(255,255,255,.35);transition:all .25s;}
+.dir-chip .da{font-size:.85rem;display:block;}
+.dc-up.lit {border-color:var(--orange);background:rgba(249,115,22,.18);color:var(--orange-lt);}
+.dc-lr.lit {border-color:var(--accent);background:rgba(56,189,248,.18);color:#7dd3fc;}
+.dc-dn.lit {border-color:#06b6d4;background:rgba(6,182,212,.18);color:#67e8f9;}
+.dc-st.lit {border-color:var(--gold);background:rgba(250,204,21,.18);color:#fde68a;}
+.dc-bad.lit{border-color:var(--bad);background:rgba(239,68,68,.18);color:#fca5a5;}
+
 /* ═══════════════ PAUSE OVERLAY ═══════════════ */
 #pause-overlay{position:fixed;inset:0;background:rgba(6,13,26,.88);
   backdrop-filter:blur(6px);z-index:100;display:none;
@@ -369,6 +382,18 @@ input:focus{border-color:var(--orange);}
   50%    {transform:scale(1.14) rotate(3deg);}
   75%    {transform:scale(1.08) rotate(-1deg);}
 }
+/* Run off screen (left/right swipe correct) */
+@keyframes exit-run{
+  0%  {transform:translateX(0) scale(1) rotate(0);opacity:1;}
+  20% {transform:translateX(-15px) scale(.96) rotate(-3deg);opacity:1;}
+  100%{transform:translateX(220px) scale(.55) rotate(-10deg);opacity:0;}
+}
+/* Dive down (down swipe correct) */
+@keyframes exit-dive{
+  0%  {transform:translateY(0) scale(1);opacity:1;}
+  12% {transform:translateY(-10px) scale(1.06);}
+  100%{transform:translateY(320px) scale(.3);opacity:0;}
+}
 /* Entrance spring pop-in */
 @keyframes enterAnim{
   0%  {transform:scale(.35) translateY(45px);opacity:0;filter:blur(10px);}
@@ -382,6 +407,8 @@ input:focus{border-color:var(--orange);}
 .a-exit-boost  {animation:exit-boost .52s ease-in forwards!important;}
 .a-exit-plane  {animation:exit-plane .68s ease-in forwards!important;}
 .a-exit-fly    {animation:exit-fly .7s ease-in forwards!important;}
+.a-exit-run    {animation:exit-run .55s ease-in forwards!important;}
+.a-exit-dive   {animation:exit-dive .6s ease-in forwards!important;}
 .a-exit-wrong  {animation:exit-wrong .5s ease-in-out!important;}
 .a-exit-miss   {animation:exit-miss .62s ease-in forwards!important;}
 .a-exit-hold   {animation:exit-hold .52s ease-in-out!important;}
@@ -389,8 +416,10 @@ input:focus{border-color:var(--orange);}
 
 /* Glow flash variants */
 .glow-fly   {background:radial-gradient(circle,rgba(249,115,22,.35) 0%,transparent 65%)!important;}
+.glow-run   {background:radial-gradient(circle,rgba(56,189,248,.30) 0%,transparent 65%)!important;}
+.glow-dive  {background:radial-gradient(circle,rgba(6,182,212,.30)  0%,transparent 65%)!important;}
 .glow-hold  {background:radial-gradient(circle,rgba(250,204,21,.35) 0%,transparent 65%)!important;}
-.glow-bad   {background:radial-gradient(circle,rgba(239,68,68,.38) 0%,transparent 65%)!important;}
+.glow-bad   {background:radial-gradient(circle,rgba(239,68,68,.38)  0%,transparent 65%)!important;}
 
 ::-webkit-scrollbar{display:none;}
 </style>
@@ -405,7 +434,7 @@ input:focus{border-color:var(--orange);}
   </div>
   <div class="subtitle">5 · STAGE · SWIPE · CHALLENGE</div>
 
-  <div class="rule-banner">⬆️ Swipe UP if it flies — do nothing if it doesn't</div>
+  <div class="rule-banner">↑ Flies &nbsp; ↔ Runs &nbsp; ↓ Water/Under &nbsp; ✋ Still</div>
 
   <input id="in-name" type="text" placeholder="Your Name" maxlength="14"/>
 
@@ -461,8 +490,8 @@ input:focus{border-color:var(--orange);}
   <div class="si-num" id="si-num">1</div>
   <div class="si-label" id="si-label">🟢 Stage 1 – Easy</div>
   <div class="si-desc" id="si-desc">30 items · 2s each</div>
-  <div style="color:var(--orange-lt);font-weight:700;font-size:.88rem;margin-top:8px;">
-    ⬆️ Swipe UP if it flies!
+  <div style="color:var(--orange-lt);font-weight:700;font-size:.82rem;margin-top:8px;text-align:center;line-height:1.6;">
+    ↑ Flies &nbsp;·&nbsp; ↔ Runs &nbsp;·&nbsp; ↓ Water/Under &nbsp;·&nbsp; ✋ Still
   </div>
   <div id="si-sb" style="margin-top:14px;width:100%;max-width:300px;"></div>
 </div>
@@ -490,7 +519,14 @@ input:focus{border-color:var(--orange);}
     <button id="btn-next-card" onclick="advanceCard()">Next →</button>
   </div>
 
-  <div id="g-swipe-hint">↑ SWIPE UP TO FLY</div>
+  <div id="g-swipe-hint">SWIPE THE RIGHT WAY!</div>
+
+  <div id="g-dirs">
+    <div class="dir-chip dc-up" id="dc-up"><span class="da">↑</span>Flies</div>
+    <div class="dir-chip dc-lr" id="dc-lr"><span class="da">↔</span>Runs</div>
+    <div class="dir-chip dc-dn" id="dc-dn"><span class="da">↓</span>Water/Under</div>
+    <div class="dir-chip dc-st" id="dc-st"><span class="da">✋</span>Still</div>
+  </div>
 </div>
 
 <!-- ══════════ PAUSE OVERLAY ══════════ -->
@@ -566,6 +602,17 @@ function getExitClass(emoji) {
   if (t === 'ufo')        return 'a-exit-boost';
   if (t === 'plane')      return 'a-exit-plane';
   return 'a-exit-fly';
+}
+
+// Flash the direction chip that corresponds to the correct answer
+function flashDir(dir) {
+  const map = { up:'dc-up', lr:'dc-lr', dn:'dc-dn', st:'dc-st' };
+  const id = map[dir];
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('lit');
+  setTimeout(() => el.classList.remove('lit'), 700);
 }
 
 // ── Sound effects ──
@@ -788,7 +835,7 @@ socket.on('card', ({ index, total, stage, duration, item }) => {
   }, 500);
 });
 
-socket.on('result', ({ correct, reason, exitAnim, hint }) => {
+socket.on('result', ({ correct, reason, exitAnim, hint, correctDir }) => {
   clearTimeout(idleTimeout);
   const emo = document.getElementById('obj-emoji');
   emo.className = '';
@@ -798,18 +845,33 @@ socket.on('result', ({ correct, reason, exitAnim, hint }) => {
     emo.classList.add(getExitClass(currentEmoji));
     flashGlow('glow-fly');
     sound('good');
+    flashDir('up');
+  } else if (exitAnim === 'run') {
+    emo.classList.add('a-exit-run');
+    flashGlow('glow-run');
+    sound('good');
+    flashDir('lr');
+  } else if (exitAnim === 'dive') {
+    emo.classList.add('a-exit-dive');
+    flashGlow('glow-dive');
+    sound('good');
+    flashDir('dn');
   } else if (exitAnim === 'hold') {
     emo.classList.add('a-exit-hold');
     flashGlow('glow-hold');
     sound('hold');
+    flashDir('st');
   } else if (exitAnim === 'miss') {
     emo.classList.add('a-exit-miss');
     flashGlow('glow-bad');
     sound('bad');
+    if (correctDir) flashDir(correctDir);
   } else {
+    // 'wrong'
     emo.classList.add('a-exit-wrong');
     flashGlow('glow-bad');
     sound('bad');
+    if (correctDir) flashDir(correctDir);
     if (hint) setTimeout(() => { document.getElementById('obj-hint').textContent = '💡 ' + hint; }, 180);
   }
 

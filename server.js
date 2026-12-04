@@ -9,8 +9,6 @@ const io = new Server(server, { cors: { origin: '*' } });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Only 'fly' category matters now — swipe UP = flies, do nothing = doesn't fly.
-// cat array kept for data integrity; only .includes('fly') is checked.
 
 const STAGE_1 = [
   { name: 'Eagle',         emoji: '🦅', cat: ['fly'],          anim: 'fly-up'   },
@@ -188,6 +186,33 @@ const STAGE_LABELS = [
 
 const DEFAULT_TIMER_MS = 2000;
 
+function isCorrect(direction, item) {
+  if (direction === 'up')                            return item.anim === 'fly-up';
+  if (direction === 'left' || direction === 'right') return item.anim === 'run';
+  if (direction === 'down')                          return item.anim === 'dive';
+  return false;
+}
+
+function dirExitAnim(direction) {
+  if (direction === 'up')                            return 'fly';
+  if (direction === 'left' || direction === 'right') return 'run';
+  return 'dive';
+}
+
+function itemCorrectDir(item) {
+  if (item.anim === 'fly-up') return 'up';
+  if (item.anim === 'run')    return 'lr';
+  if (item.anim === 'dive')   return 'dn';
+  return 'st';
+}
+
+function correctAnswerText(item) {
+  if (item.anim === 'fly-up') return '↑ It flies! Swipe UP';
+  if (item.anim === 'run')    return '↔ It runs! Swipe ←→';
+  if (item.anim === 'dive')   return '↓ Water/under! Swipe DOWN';
+  return '✋ It\'s still! Hold!';
+}
+
 const rooms = {};
 
 function genCode() {
@@ -210,17 +235,15 @@ function shuffle(arr) {
 function scoreNonSwipers(room) {
   if (room.currentIdx < 0 || room.currentIdx >= room.items.length) return;
   const item = room.items[room.currentIdx];
-  const isFly = item.cat.includes('fly');
   Object.values(room.players).forEach(p => {
     if (!p.swiped) {
-      if (isFly) {
-        // Missed a flying thing — penalise
-        p.score--;
-        io.to(p.id).emit('result', { correct: false, reason: '⏱️ Too slow! −1', exitAnim: 'miss' });
-      } else {
-        // Correctly held — reward
+      if (item.anim === 'none') {
+        // Stationary — holding is the correct answer
         p.score++;
-        io.to(p.id).emit('result', { correct: true, reason: '✅ Smart hold! +1', exitAnim: 'hold' });
+        io.to(p.id).emit('result', { correct: true, reason: '✅ Smart hold! +1', exitAnim: 'hold', correctDir: 'st' });
+      } else {
+        p.score--;
+        io.to(p.id).emit('result', { correct: false, reason: '⏱️ Too slow! −1', exitAnim: 'miss', correctDir: itemCorrectDir(item) });
       }
     }
   });
@@ -326,7 +349,6 @@ io.on('connection', (socket) => {
   }
 
   socket.on('swipe', (direction) => {
-    if (direction !== 'up') return; // only UP swipe is meaningful
     const room = rooms[socket.roomCode];
     if (!room || room.state !== 'playing' || room.currentIdx < 0) return;
     const player = room.players[socket.id];
@@ -334,12 +356,12 @@ io.on('connection', (socket) => {
     player.swiped = true;
 
     const item = room.items[room.currentIdx];
-    if (item.cat.includes('fly')) {
+    if (isCorrect(direction, item)) {
       player.score++;
-      socket.emit('result', { correct: true, reason: '🎉 +1 Correct!', exitAnim: 'fly', anim: item.anim });
+      socket.emit('result', { correct: true, reason: '🎉 +1 Correct!', exitAnim: dirExitAnim(direction), correctDir: itemCorrectDir(item) });
     } else {
       player.score--;
-      socket.emit('result', { correct: false, reason: "❌ −1 That doesn't fly!", exitAnim: 'wrong', hint: item.hint });
+      socket.emit('result', { correct: false, reason: correctAnswerText(item), exitAnim: 'wrong', hint: item.hint, correctDir: itemCorrectDir(item) });
     }
     io.to(room.code).emit('players', Object.values(room.players));
 
