@@ -1108,6 +1108,7 @@ function sendSwipe(d) {
 }
 function evalGesture(dx, dy) {
   if (Math.abs(dx) < THRESH && Math.abs(dy) < THRESH) return;
+  if (document.getElementById('s-onboard').classList.contains('on')) { obNext(); return; }
   if (Math.abs(dx) > Math.abs(dy)) sendSwipe(dx > 0 ? 'right' : 'left');
   else sendSwipe(dy < 0 ? 'up' : 'down');
 }
@@ -1116,6 +1117,11 @@ document.addEventListener('touchend',   e => { evalGesture(e.changedTouches[0].c
 document.addEventListener('mousedown',  e => { mx = e.clientX; my = e.clientY; });
 document.addEventListener('mouseup',    e => { if (mx !== null) evalGesture(e.clientX - mx, e.clientY - my); mx = my = null; });
 document.addEventListener('keydown', e => {
+  if (document.getElementById('s-onboard').classList.contains('on')) {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) {
+      e.preventDefault(); obNext(); return;
+    }
+  }
   if (e.code === 'ArrowUp')    { e.preventDefault(); sendSwipe('up'); }
   if (e.code === 'ArrowLeft')  { e.preventDefault(); sendSwipe('left'); }
   if (e.code === 'ArrowRight') { e.preventDefault(); sendSwipe('right'); }
