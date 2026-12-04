@@ -9,9 +9,8 @@ const io = new Server(server, { cors: { origin: '*' } });
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// cat array: 'fly' | 'ground' | 'water' | 'underground' | 'stationary'
-// Multiple cats = multiple correct swipes accepted
-// Swipe map: fly→up, ground→left/right, water/underground→down, stationary→no-swipe
+// Only 'fly' category matters now — swipe UP = flies, do nothing = doesn't fly.
+// cat array kept for data integrity; only .includes('fly') is checked.
 
 const STAGE_1 = [
   { name: 'Eagle',         emoji: '🦅', cat: ['fly'],          anim: 'fly-up'   },
@@ -179,7 +178,6 @@ const STAGE_5 = [
 ];
 
 const ALL_STAGES = [STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5];
-const STAGE_DURATIONS = [2500, 2500, 2000, 1500, 1000];
 const STAGE_LABELS = [
   '🟢 Stage 1 – Easy',
   '🟡 Stage 2 – Medium',
@@ -187,6 +185,8 @@ const STAGE_LABELS = [
   '🔴 Stage 4 – Hard',
   '⚡ Stage 5 – Lightning',
 ];
+
+const DEFAULT_TIMER_MS = 2000;
 
 const rooms = {};
 
@@ -206,37 +206,49 @@ function shuffle(arr) {
   return a;
 }
 
-function isCorrect(direction, item) {
-  if (direction === 'up')    return item.cat.includes('fly');
-  if (direction === 'left' || direction === 'right') return item.cat.includes('ground');
-  if (direction === 'down')  return item.cat.includes('water') || item.cat.includes('underground');
-  return false;
-}
-
-function correctSwipeText(item) {
-  const hints = [];
-  if (item.cat.includes('fly'))          hints.push('Swipe ⬆️ (Flies)');
-  if (item.cat.includes('ground'))       hints.push('Swipe ⬅️/➡️ (Ground)');
-  if (item.cat.includes('water'))        hints.push('Swipe ⬇️ (Water)');
-  if (item.cat.includes('underground'))  hints.push('Swipe ⬇️ (Underground)');
-  if (item.cat.includes('stationary'))   hints.push('Hold still! (Stationary)');
-  return hints.join(' or ');
+// Score players who didn't swipe when time is up
+function scoreNonSwipers(room) {
+  if (room.currentIdx < 0 || room.currentIdx >= room.items.length) return;
+  const item = room.items[room.currentIdx];
+  const isFly = item.cat.includes('fly');
+  Object.values(room.players).forEach(p => {
+    if (!p.swiped) {
+      if (isFly) {
+        // Missed a flying thing — penalise
+        p.score--;
+        io.to(p.id).emit('result', { correct: false, reason: '⏱️ Too slow! −1', exitAnim: 'miss' });
+      } else {
+        // Correctly held — reward
+        p.score++;
+        io.to(p.id).emit('result', { correct: true, reason: '✅ Smart hold! +1', exitAnim: 'hold' });
+      }
+    }
+  });
+  io.to(room.code).emit('players', Object.values(room.players));
 }
 
 io.on('connection', (socket) => {
 
-  socket.on('createRoom', ({ playerName, solo }) => {
+  socket.on('createRoom', ({ playerName, solo, timerMs }) => {
     const code = genCode();
     rooms[code] = {
-      code, host: socket.id, players: {}, solo: !!solo,
-      state: 'lobby', stageIdx: 0, items: [], currentIdx: -1, timer: null
+      code,
+      host: socket.id,
+      players: {},
+      solo: !!solo,
+      state: 'lobby',
+      stageIdx: 0,
+      items: [],
+      currentIdx: -1,
+      timer: null,
+      timerMs: (typeof timerMs === 'number' && timerMs >= 0) ? timerMs : DEFAULT_TIMER_MS,
     };
     joinRoom(socket, code, playerName);
   });
 
   socket.on('joinRoom', ({ roomCode, playerName }) => {
     const room = rooms[roomCode];
-    if (!room)                 return socket.emit('err', 'Room not found!');
+    if (!room)                  return socket.emit('err', 'Room not found!');
     if (room.state !== 'lobby') return socket.emit('err', 'Game already started!');
     joinRoom(socket, roomCode, playerName);
   });
@@ -245,10 +257,18 @@ io.on('connection', (socket) => {
     sock.join(code);
     sock.roomCode = code;
     const room = rooms[code];
-    room.players[sock.id] = { id: sock.id, name: (playerName || 'Player').trim().slice(0,14), score: 0, swiped: false };
-    sock.emit('joined', { code, isHost: room.host === sock.id, solo: room.solo });
+    room.players[sock.id] = { id: sock.id, name: (playerName || 'Player').trim().slice(0, 14), score: 0, swiped: false };
+    sock.emit('joined', { code, isHost: room.host === sock.id, solo: room.solo, timerMs: room.timerMs });
     io.to(code).emit('players', Object.values(room.players));
   }
+
+  // Host sets the timer (lobby only)
+  socket.on('setTimer', (ms) => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.host !== socket.id || room.state !== 'lobby') return;
+    room.timerMs = ms;
+    io.to(room.code).emit('timerSet', ms);
+  });
 
   socket.on('startGame', () => {
     const room = rooms[socket.roomCode];
@@ -266,8 +286,8 @@ io.on('connection', (socket) => {
       stage: idx + 1,
       label: STAGE_LABELS[idx],
       total: room.items.length,
-      duration: STAGE_DURATIONS[idx],
-      players: Object.values(room.players)
+      duration: room.timerMs,
+      players: Object.values(room.players),
     });
     room.timer = setTimeout(() => { room.state = 'playing'; nextCard(room); }, 3000);
   }
@@ -283,34 +303,30 @@ io.on('connection', (socket) => {
       }
       return;
     }
+
     Object.values(room.players).forEach(p => { p.swiped = false; });
     const item = room.items[room.currentIdx];
-    const dur  = STAGE_DURATIONS[room.stageIdx];
+    const dur  = room.timerMs;
 
     io.to(room.code).emit('card', {
       index: room.currentIdx + 1,
       total: room.items.length,
       stage: room.stageIdx + 1,
       duration: dur,
-      item: { name: item.name, emoji: item.emoji, hint: item.hint || null, anim: item.anim }
+      item: { name: item.name, emoji: item.emoji, hint: item.hint || null, anim: item.anim },
     });
 
-    room.timer = setTimeout(() => {
-      // Award stationary bonus to players who held still
-      if (item.cat.includes('stationary')) {
-        Object.values(room.players).forEach(p => {
-          if (!p.swiped) {
-            p.score++;
-            io.to(p.id).emit('result', { correct: true, reason: '🤚 Smart hold! +1', anim: 'stationary' });
-          }
-        });
-        io.to(room.code).emit('players', Object.values(room.players));
-      }
-      nextCard(room);
-    }, dur);
+    if (dur > 0) {
+      room.timer = setTimeout(() => {
+        scoreNonSwipers(room);
+        nextCard(room);
+      }, dur);
+    }
+    // dur === 0 → host must call advanceCard manually
   }
 
   socket.on('swipe', (direction) => {
+    if (direction !== 'up') return; // only UP swipe is meaningful
     const room = rooms[socket.roomCode];
     if (!room || room.state !== 'playing' || room.currentIdx < 0) return;
     const player = room.players[socket.id];
@@ -318,17 +334,65 @@ io.on('connection', (socket) => {
     player.swiped = true;
 
     const item = room.items[room.currentIdx];
-    if (item.cat.includes('stationary')) {
-      player.score--;
-      socket.emit('result', { correct: false, reason: `Wrong! Hold still for stationary! (-1)`, hint: item.hint });
-    } else if (isCorrect(direction, item)) {
+    if (item.cat.includes('fly')) {
       player.score++;
-      socket.emit('result', { correct: true, reason: '+1 Correct!', anim: item.anim, dir: direction });
+      socket.emit('result', { correct: true, reason: '🎉 +1 Correct!', exitAnim: 'fly', anim: item.anim });
     } else {
       player.score--;
-      socket.emit('result', { correct: false, reason: `Wrong! ${correctSwipeText(item)} (-1)`, hint: item.hint });
+      socket.emit('result', { correct: false, reason: "❌ −1 That doesn't fly!", exitAnim: 'wrong', hint: item.hint });
     }
     io.to(room.code).emit('players', Object.values(room.players));
+
+    // Solo: auto-advance after animation (~650 ms)
+    if (room.solo) {
+      clearTimeout(room.timer);
+      room.timer = setTimeout(() => nextCard(room), 650);
+    }
+  });
+
+  // Host manually advances card (unlimited-timer mode)
+  socket.on('advanceCard', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.host !== socket.id || room.state !== 'playing') return;
+    clearTimeout(room.timer);
+    scoreNonSwipers(room);
+    setTimeout(() => nextCard(room), 400);
+  });
+
+  socket.on('pause', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.host !== socket.id || room.state !== 'playing') return;
+    clearTimeout(room.timer);
+    room.timer = null;
+    room.state = 'paused';
+    io.to(room.code).emit('paused');
+  });
+
+  socket.on('resume', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.host !== socket.id || room.state !== 'paused') return;
+    room.state = 'playing';
+
+    // Re-emit current card with a fresh timer (fair re-start)
+    Object.values(room.players).forEach(p => { p.swiped = false; });
+    const item = room.items[room.currentIdx];
+    const dur  = room.timerMs;
+
+    io.to(room.code).emit('resumed');
+    io.to(room.code).emit('card', {
+      index: room.currentIdx + 1,
+      total: room.items.length,
+      stage: room.stageIdx + 1,
+      duration: dur,
+      item: { name: item.name, emoji: item.emoji, hint: item.hint || null, anim: item.anim },
+    });
+
+    if (dur > 0) {
+      room.timer = setTimeout(() => {
+        scoreNonSwipers(room);
+        nextCard(room);
+      }, dur);
+    }
   });
 
   socket.on('restartGame', () => {

@@ -7,223 +7,397 @@
 <title>Chidiya Udd 🕊️</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
+/* ═══════════════ VARIABLES & RESET ═══════════════ */
 :root{
   --bg:#060d1a; --text:#f1f5f9; --dim:#64748b;
   --good:#22c55e; --bad:#ef4444; --gold:#facc15;
   --accent:#38bdf8;
+  --orange:#f97316; --orange-dk:#ea580c; --orange-lt:#fb923c;
 }
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;
   font-family:'Segoe UI',system-ui,-apple-system,sans-serif;margin:0;padding:0;}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);touch-action:none;}
 
-/* ─── SCREENS ─── */
+/* ═══════════════ SCREENS ═══════════════ */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;
-  align-items:center;justify-content:center;padding:24px 20px;overflow-y:auto;}
+  align-items:center;justify-content:center;padding:20px 18px;overflow-y:auto;}
 .screen.on{display:flex;}
 
-/* ─── HOME ─── */
-#s-home{
-  background:radial-gradient(ellipse 100% 60% at 50% 0%,#0b2d4a 0%,var(--bg) 70%);
-  gap:0;padding-top:40px;padding-bottom:28px;justify-content:flex-start;
-}
-.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
-.logo-bird{font-size:2.6rem;line-height:1;}
-.game-title{font-size:2.6rem;font-weight:900;letter-spacing:-.5px;
-  background:linear-gradient(130deg,#38bdf8 10%,#a78bfa 55%,#f472b6 90%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.subtitle{color:var(--dim);font-size:.88rem;margin-bottom:22px;letter-spacing:.5px;}
+/* ═══════════════ BUTTONS ═══════════════ */
+.btn{width:100%;max-width:300px;padding:14px;margin:4px 0;border-radius:14px;
+  border:none;font-size:1rem;font-weight:800;cursor:pointer;
+  transition:transform .12s,filter .12s;letter-spacing:.3px;}
+.btn:active{transform:scale(.95);}
 
-/* rule chips row */
-.rule-chips{display:flex;gap:7px;width:100%;max-width:360px;margin-bottom:20px;}
-.chip{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:12px 6px;border-radius:16px;font-size:.62rem;font-weight:800;
-  letter-spacing:.4px;text-transform:uppercase;border:1px solid;}
-.chip svg{width:22px;height:22px;flex-shrink:0;}
-.chip-fly  {color:#7dd3fc;background:rgba(125,211,252,.07);border-color:rgba(125,211,252,.22);}
-.chip-lr   {color:#86efac;background:rgba(134,239,172,.07);border-color:rgba(134,239,172,.22);}
-.chip-dn   {color:#93c5fd;background:rgba(147,197,253,.07);border-color:rgba(147,197,253,.22);}
-.chip-hold {color:#fde68a;background:rgba(253,230,138,.07);border-color:rgba(253,230,138,.22);
-  flex:1.4;}
-.chip-hold-icon{font-size:1.3rem;}
+/* Primary – orange */
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange-dk));color:#fff;
+  box-shadow:0 4px 20px rgba(249,115,22,.35);}
+.btn-primary:hover{filter:brightness(1.08);}
 
-input{width:100%;max-width:300px;padding:13px;margin:5px 0;
+/* Secondary – subtle dark */
+.btn-secondary{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);
+  border:1.5px solid rgba(255,255,255,.14);}
+
+/* Danger – red tinted */
+.btn-danger{background:rgba(239,68,68,.12);color:#f87171;
+  border:1.5px solid rgba(239,68,68,.28);}
+
+input{width:100%;max-width:300px;padding:13px;margin:4px 0;
   border-radius:14px;border:1.5px solid rgba(255,255,255,.12);
   background:rgba(255,255,255,.07);color:white;font-size:1rem;text-align:center;outline:none;}
-input:focus{border-color:var(--accent);}
-
-.btn{width:100%;max-width:300px;padding:13px;margin:5px 0;border-radius:14px;
-  border:none;font-size:1rem;font-weight:800;cursor:pointer;transition:transform .1s;}
-.btn:active{transform:scale(.95);}
-.btn-primary{background:linear-gradient(135deg,#38bdf8,#818cf8);color:#060d1a;}
-.btn-secondary{background:rgba(255,255,255,.1);color:white;border:1.5px solid rgba(255,255,255,.14);}
-.btn-gold{background:linear-gradient(135deg,#facc15,#f59e0b);color:#1a0a00;}
-.or-div{color:var(--dim);font-size:.82rem;margin:3px 0;}
+input:focus{border-color:var(--orange);}
+.or-div{color:var(--dim);font-size:.8rem;margin:3px 0;}
 .err{color:var(--bad);font-size:.82rem;font-weight:700;min-height:18px;text-align:center;margin-top:4px;}
 
-/* ─── LOBBY ─── */
+/* ═══════════════ TIMER CHIPS ═══════════════ */
+.timer-sel{width:100%;max-width:300px;margin:10px 0;}
+.timer-label{color:var(--dim);font-size:.76rem;font-weight:700;
+  margin-bottom:7px;letter-spacing:.5px;text-transform:uppercase;text-align:center;}
+.timer-chips{display:flex;gap:7px;}
+.tc{flex:1;padding:9px 4px;border-radius:11px;
+  border:1.5px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.55);
+  font-size:.88rem;font-weight:800;cursor:pointer;transition:all .15s;
+  text-align:center;}
+.tc.active{border-color:var(--orange);background:rgba(249,115,22,.14);color:var(--orange-lt);}
+
+/* ═══════════════ HOME ═══════════════ */
+#s-home{
+  background:radial-gradient(ellipse 100% 55% at 50% 0%,#0b2d4a 0%,var(--bg) 70%);
+  gap:0;padding-top:32px;padding-bottom:20px;justify-content:flex-start;
+}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.logo-bird{font-size:2.4rem;line-height:1;}
+.game-title{font-size:2.4rem;font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(130deg,#38bdf8 10%,#f97316 60%,#f472b6 90%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.subtitle{color:var(--dim);font-size:.82rem;margin-bottom:16px;letter-spacing:.5px;}
+.rule-banner{background:rgba(249,115,22,.08);border:1.5px solid rgba(249,115,22,.22);
+  border-radius:14px;padding:12px 16px;margin-bottom:16px;
+  font-size:.9rem;font-weight:800;color:var(--orange-lt);text-align:center;
+  width:100%;max-width:300px;}
+
+/* ═══════════════ LOBBY ═══════════════ */
 #s-lobby{background:radial-gradient(ellipse 100% 50% at 50% 0%,#0b2d4a,var(--bg) 80%);}
-.room-code{font-size:4.2rem;font-weight:900;letter-spacing:10px;
-  background:linear-gradient(90deg,#38bdf8,#818cf8);
+.room-code{font-size:4rem;font-weight:900;letter-spacing:10px;
+  background:linear-gradient(90deg,var(--orange),#f472b6);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .lob-player{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
   border-radius:10px;padding:10px 14px;margin:4px 0;font-weight:700;
   display:flex;align-items:center;gap:8px;width:100%;max-width:300px;}
 
-/* ─── STAGE INTRO ─── */
+/* ═══════════════ STAGE INTRO ═══════════════ */
 #s-intro{background:radial-gradient(ellipse 120% 60% at 50% 50%,#0d2244,var(--bg));}
 .si-num{font-size:5.5rem;font-weight:900;line-height:1;
-  background:linear-gradient(135deg,#38bdf8,#f472b6);
+  background:linear-gradient(135deg,var(--orange),#f472b6);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .si-label{font-size:1.2rem;font-weight:800;margin:4px 0;}
-.si-desc{color:var(--dim);font-size:.9rem;margin-bottom:16px;}
+.si-desc{color:var(--dim);font-size:.9rem;margin-bottom:14px;}
 
-/* ─── GAME ─── */
+/* ═══════════════ GAME ═══════════════ */
 #s-game{padding:0;justify-content:flex-start;overflow:hidden;background:var(--bg);}
 
-/* scoreboard strip */
 #sb{width:100%;background:rgba(0,0,0,.35);padding:7px 12px;
   display:flex;gap:7px;overflow-x:auto;white-space:nowrap;flex-shrink:0;min-height:34px;}
 .sp{display:inline-flex;align-items:center;gap:5px;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
   border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700;}
-.sp.crown{border-color:#facc15;background:rgba(250,204,21,.12);}
-.sp-sc{color:var(--accent);}
+.sp.crown{border-color:var(--gold);background:rgba(250,204,21,.12);}
+.sp-sc{color:var(--orange-lt);}
 
-/* meta row + timer */
 #g-meta{display:flex;justify-content:space-between;align-items:center;
-  padding:8px 16px 5px;width:100%;flex-shrink:0;}
+  padding:7px 14px 4px;width:100%;flex-shrink:0;}
 .stage-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
   border-radius:999px;padding:3px 12px;font-size:.73rem;font-weight:800;color:var(--dim);}
 .card-cnt{font-size:.73rem;font-weight:700;color:var(--dim);}
 
+/* Pause button */
+#btn-pause{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.55);font-size:.8rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
 #timer-track{width:100%;height:3px;background:rgba(255,255,255,.08);flex-shrink:0;}
-#timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);
+#timer-fill{height:100%;width:100%;
+  background:linear-gradient(90deg,var(--orange),#f472b6);
   transform-origin:left;border-radius:0 2px 2px 0;}
 
-/* centre stage – object lives here */
+/* Centre stage */
 #g-center{flex:1;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:14px;padding:0 20px;overflow:hidden;position:relative;}
+  justify-content:center;gap:10px;padding:0 20px;overflow:hidden;position:relative;}
 
-/* ambient glow behind emoji */
 #obj-glow{position:absolute;width:260px;height:260px;border-radius:50%;
-  background:radial-gradient(circle,rgba(56,189,248,.13) 0%,transparent 65%);
-  animation:glowPulse 3.5s ease-in-out infinite;transition:background .5s;pointer-events:none;}
-@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.8;}50%{transform:scale(1.1);opacity:1;}}
+  background:radial-gradient(circle,rgba(249,115,22,.12) 0%,transparent 65%);
+  transition:background .4s;pointer-events:none;}
 
-/* emoji */
+#obj-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;}
 #obj-emoji{font-size:clamp(5.5rem,18vw,8rem);line-height:1;display:inline-block;
   filter:drop-shadow(0 14px 28px rgba(0,0,0,.55)) drop-shadow(0 4px 8px rgba(0,0,0,.35));
-  animation:objFloat 3.5s ease-in-out infinite;position:relative;z-index:1;}
-@keyframes objFloat{
-  0%,100%{transform:translateY(0) rotate(-1.5deg);}
-  50%{transform:translateY(-14px) rotate(1.5deg);}
-}
-
-/* mirror reflection */
+  position:relative;z-index:1;}
 #obj-reflect{position:absolute;bottom:-12px;left:50%;
-  transform:translateX(-50%) scaleY(-.25) scaleX(.88);
-  opacity:.12;filter:blur(6px);
+  transform:translateX(-50%) scaleY(-.22) scaleX(.85);
+  opacity:.1;filter:blur(5px);
   font-size:clamp(5.5rem,18vw,8rem);pointer-events:none;z-index:0;}
-
-#obj-name{font-size:1.35rem;font-weight:900;letter-spacing:-.3px;text-align:center;
-  text-shadow:0 2px 12px rgba(0,0,0,.8);}
-#obj-hint{font-size:.7rem;color:#fde68a;font-weight:700;min-height:16px;
-  text-align:center;opacity:.9;}
+#obj-name{font-size:1.3rem;font-weight:900;letter-spacing:-.3px;text-align:center;}
+#obj-hint{font-size:.7rem;color:#fde68a;font-weight:700;min-height:16px;text-align:center;}
 #g-toast{font-size:.95rem;font-weight:800;min-height:22px;text-align:center;}
 
-/* ─── DIRECTION PILLS ─── */
-#g-dirs{display:flex;gap:7px;padding:10px 12px 20px;width:100%;flex-shrink:0;}
-.dpill{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:5px;padding:11px 4px;border-radius:16px;font-size:.6rem;font-weight:800;
-  letter-spacing:.4px;text-transform:uppercase;border:1px solid;}
-.dpill svg{width:22px;height:22px;flex-shrink:0;}
-.dp-up  {color:#7dd3fc;background:rgba(125,211,252,.06);border-color:rgba(125,211,252,.2);}
-.dp-lr  {color:#86efac;background:rgba(134,239,172,.06);border-color:rgba(134,239,172,.2);}
-.dp-dn  {color:#93c5fd;background:rgba(147,197,253,.06);border-color:rgba(147,197,253,.2);}
-.dp-hold{color:#fde68a;background:rgba(253,230,138,.06);border-color:rgba(253,230,138,.2);}
-.dp-hold-icon{font-size:1.1rem;line-height:1;}
+/* Host "Next" button (unlimited mode) */
+#btn-next-card{display:none;width:140px;margin-top:4px;
+  padding:10px 14px;border-radius:12px;background:rgba(249,115,22,.14);
+  border:1.5px solid rgba(249,115,22,.35);color:var(--orange-lt);
+  font-size:.88rem;font-weight:800;cursor:pointer;}
 
-/* ─── RESULTS ─── */
+/* Swipe hint */
+#g-swipe-hint{color:rgba(255,255,255,.18);font-size:.72rem;font-weight:700;
+  letter-spacing:1.5px;text-align:center;padding:6px 16px 18px;flex-shrink:0;}
+
+/* ═══════════════ PAUSE OVERLAY ═══════════════ */
+#pause-overlay{position:fixed;inset:0;background:rgba(6,13,26,.88);
+  backdrop-filter:blur(6px);z-index:100;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:0;}
+#pause-modal{display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:32px 24px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);border-radius:24px;width:260px;}
+.pause-title{font-size:1.8rem;font-weight:900;letter-spacing:.5px;}
+.pause-title span{color:var(--orange-lt);}
+
+/* ═══════════════ RESULTS ═══════════════ */
 #s-over{background:radial-gradient(ellipse 120% 60% at 50% 10%,#0d2244,var(--bg));}
 .r-row{display:flex;justify-content:space-between;align-items:center;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
   border-radius:14px;padding:12px 16px;margin:5px 0;font-size:1rem;font-weight:700;
   width:100%;max-width:320px;}
 .r-row.top{border-color:var(--gold);background:rgba(250,204,21,.1);}
-.r-score{color:var(--accent);font-size:1.1rem;}
+.r-score{color:var(--orange-lt);font-size:1.1rem;}
 
-/* ─── EMOJI ANIMATIONS ─── */
-/* Fly UP – bird soars high */
-@keyframes flyAnim{
-  0%  {transform:translateY(0) scale(1) rotate(0);opacity:1;}
-  18% {transform:translateY(-28px) scale(1.18) rotate(-10deg);opacity:1;}
-  55% {transform:translateY(-220px) scale(.72) rotate(7deg);opacity:.85;}
-  100%{transform:translateY(-800px) scale(.18) rotate(18deg);opacity:0;}
+/* ═══════════════ IDLE ANIMATIONS ═══════════════ */
+
+/* Bird — wing-beat with altitude gain */
+@keyframes idle-bird{
+  0%,100%{transform:translateY(0) scaleX(1) rotate(-2deg);}
+  20%    {transform:translateY(-16px) scaleX(.72) rotate(-8deg);}
+  40%    {transform:translateY(-28px) scaleX(1.1) rotate(-1deg);}
+  60%    {transform:translateY(-18px) scaleX(.74) rotate(4deg);}
+  80%    {transform:translateY(-8px) scaleX(1.04) rotate(0deg);}
 }
-/* Run RIGHT */
-@keyframes runRightAnim{
-  0%  {transform:translateX(0) skewX(0) scaleY(1);opacity:1;}
-  12% {transform:translateX(-18px) skewX(4deg) scaleY(.94);}
-  35% {transform:translateX(65px) skewX(-10deg) scaleY(1.04);opacity:1;}
-  100%{transform:translateX(700px) skewX(-12deg) scaleY(.9);opacity:0;}
+/* Butterfly — rapid flutter with drift */
+@keyframes idle-butterfly{
+  0%,100%{transform:scaleX(1) translateY(0) rotate(0);}
+  18%    {transform:scaleX(.38) translateY(-10px) rotate(-8deg);}
+  36%    {transform:scaleX(1) translateY(-18px) rotate(0);}
+  54%    {transform:scaleX(.38) translateY(-12px) rotate(7deg);}
+  72%    {transform:scaleX(1) translateY(-5px) rotate(-2deg);}
+  88%    {transform:scaleX(.5) translateY(-3px) rotate(3deg);}
 }
-/* Run LEFT */
-@keyframes runLeftAnim{
-  0%  {transform:translateX(0) skewX(0) scaleY(1);opacity:1;}
-  12% {transform:translateX(18px) skewX(-4deg) scaleY(.94);}
-  35% {transform:translateX(-65px) skewX(10deg) scaleY(1.04);opacity:1;}
-  100%{transform:translateX(-700px) skewX(12deg) scaleY(.9);opacity:0;}
+/* Insect/bee — buzzing vibration */
+@keyframes idle-insect{
+  0%,100%{transform:translateY(0) rotate(0) translateX(0);}
+  25%    {transform:translateY(-7px) rotate(-8deg) translateX(-4px);}
+  50%    {transform:translateY(-11px) rotate(0) translateX(5px);}
+  75%    {transform:translateY(-7px) rotate(8deg) translateX(-3px);}
 }
-/* Dive DOWN – plunges into water/earth */
-@keyframes diveAnim{
-  0%  {transform:translateY(0) scale(1) rotate(0);opacity:1;}
-  22% {transform:translateY(-32px) scale(1.12) rotate(-6deg);}
-  60% {transform:translateY(130px) scale(.82) rotate(14deg);opacity:.9;}
-  100%{transform:translateY(800px) scale(.25) rotate(28deg);opacity:0;}
+/* Helicopter — steady hover with slight tilt and rotor spin suggestion */
+@keyframes idle-helicopter{
+  0%,100%{transform:translateY(0) rotate(-1.5deg);}
+  25%    {transform:translateY(-12px) rotate(-3deg);}
+  50%    {transform:translateY(-19px) rotate(1.5deg);}
+  75%    {transform:translateY(-11px) rotate(2deg);}
 }
-/* Hold – gentle golden shimmer/wobble */
-@keyframes holdAnim{
-  0%,100%{transform:scale(1) rotate(0);}
-  25%{transform:scale(1.08) rotate(-4deg);}
-  50%{transform:scale(1.12) rotate(4deg);}
-  75%{transform:scale(1.06) rotate(-2deg);}
+/* Plane — slow banking glide */
+@keyframes idle-plane{
+  0%,100%{transform:translateY(0) rotate(0) translateX(0);}
+  33%    {transform:translateY(-14px) rotate(-6deg) translateX(10px);}
+  66%    {transform:translateY(-8px) rotate(4deg) translateX(-8px);}
 }
-/* Wrong swipe – harsh shake */
-@keyframes wrongAnim{
+/* Rocket — vigorous upward thrust */
+@keyframes idle-rocket{
+  0%,100%{transform:translateY(0) scaleY(1);}
+  20%    {transform:translateY(-10px) scaleY(1.04);}
+  40%    {transform:translateY(-19px) scaleY(.97) rotate(-2deg);}
+  60%    {transform:translateY(-15px) scaleY(1.02) rotate(1deg);}
+  80%    {transform:translateY(-21px) scaleY(.96);}
+}
+/* Fish jump — parabolic arc (water creature: player must NOT swipe) */
+@keyframes idle-fish-jump{
+  0%,7%  {transform:translateY(65px) rotate(55deg);opacity:.35;}
+  22%    {transform:translateY(10px) rotate(22deg);opacity:1;}
+  42%    {transform:translateY(-55px) rotate(-18deg);opacity:1;}
+  55%    {transform:translateY(-68px) rotate(-42deg);opacity:1;}
+  70%    {transform:translateY(-38px) rotate(-58deg);opacity:1;}
+  87%,100%{transform:translateY(65px) rotate(-88deg);opacity:.35;}
+}
+/* Swim — sinusoidal wave */
+@keyframes idle-swim{
+  0%,100%{transform:translateX(-13px) scaleY(1) rotate(-8deg);}
+  25%    {transform:translateX(-4px) scaleY(.95) rotate(-3deg);}
+  50%    {transform:translateX(13px) scaleY(1) rotate(8deg);}
+  75%    {transform:translateX(4px) scaleY(.95) rotate(3deg);}
+}
+/* Hop — bounding hops */
+@keyframes idle-hop{
+  0%,14%,100%{transform:translateY(0) scaleX(1) scaleY(1);}
+  5%          {transform:translateY(9px) scaleX(1.12) scaleY(.84);}
+  38%         {transform:translateY(-46px) scaleX(.9) scaleY(1.1);}
+  70%         {transform:translateY(0) scaleX(1.1) scaleY(.9);}
+  80%         {transform:translateY(0) scaleX(1) scaleY(1);}
+}
+/* Run — galloping bounce */
+@keyframes idle-run{
+  0%,100%{transform:translateY(0) scaleY(1) rotate(0);}
+  25%    {transform:translateY(-11px) scaleY(.95) rotate(-3deg);}
+  50%    {transform:translateY(0) scaleY(1.04) rotate(0);}
+  75%    {transform:translateY(-7px) scaleY(.97) rotate(2deg);}
+}
+/* Sway — tree/plant sway in breeze */
+@keyframes idle-sway{
+  0%,100%{transform:rotate(0deg);}
+  25%    {transform:rotate(-8deg);}
+  75%    {transform:rotate(8deg);}
+}
+/* Float — gentle neutral float (default) */
+@keyframes idle-float{
+  0%,100%{transform:translateY(0) rotate(0);}
+  33%    {transform:translateY(-18px) rotate(2deg);}
+  66%    {transform:translateY(-10px) rotate(-1deg);}
+}
+/* UFO — pulsing mysterious hover */
+@keyframes idle-ufo{
+  0%,100%{transform:translateY(0) rotate(0) scale(1);}
+  25%    {transform:translateY(-16px) rotate(8deg) scale(1.04);}
+  50%    {transform:translateY(-22px) rotate(0) scale(.97);}
+  75%    {transform:translateY(-12px) rotate(-8deg) scale(1.02);}
+}
+/* Balloon — slow thermal drift */
+@keyframes idle-balloon{
+  0%,100%{transform:translateY(0) rotate(0);}
+  33%    {transform:translateY(-22px) rotate(6deg);}
+  66%    {transform:translateY(-14px) rotate(-5deg);}
+}
+/* Drift — feather/snowflake gentle float */
+@keyframes idle-drift{
+  0%,100%{transform:translateY(0) translateX(0) rotate(0) scale(1);}
+  33%    {transform:translateY(-26px) translateX(11px) rotate(10deg) scale(1.04);}
+  66%    {transform:translateY(-18px) translateX(-9px) rotate(-6deg) scale(.97);}
+}
+/* Dolphin — graceful arc jump */
+@keyframes idle-dolphin{
+  0%,15%,85%,100%{transform:translateY(55px) rotate(40deg);opacity:.4;}
+  40%    {transform:translateY(-40px) rotate(-5deg);opacity:1;}
+  55%    {transform:translateY(-55px) rotate(-30deg);opacity:1;}
+  70%    {transform:translateY(-25px) rotate(-45deg);opacity:1;}
+}
+
+/* ── Idle animation classes ── */
+.ea-bird      {animation:idle-bird 1.0s ease-in-out infinite;}
+.ea-butterfly {animation:idle-butterfly .9s ease-in-out infinite;}
+.ea-insect    {animation:idle-insect .38s ease-in-out infinite;}
+.ea-helicopter{animation:idle-helicopter 1.8s ease-in-out infinite;}
+.ea-plane     {animation:idle-plane 2.5s ease-in-out infinite;}
+.ea-rocket    {animation:idle-rocket .82s ease-in-out infinite;}
+.ea-fish-jump {animation:idle-fish-jump 2.5s ease-in-out infinite;}
+.ea-swim      {animation:idle-swim 1.5s ease-in-out infinite;}
+.ea-hop       {animation:idle-hop 1.3s ease-in-out infinite;}
+.ea-run       {animation:idle-run .82s ease-in-out infinite;}
+.ea-sway      {animation:idle-sway 2.5s ease-in-out infinite;transform-origin:bottom center;}
+.ea-float     {animation:idle-float 3.5s ease-in-out infinite;}
+.ea-ufo       {animation:idle-ufo 2.0s ease-in-out infinite;}
+.ea-balloon   {animation:idle-balloon 3.0s ease-in-out infinite;}
+.ea-drift     {animation:idle-drift 4.0s ease-in-out infinite;}
+.ea-dolphin   {animation:idle-dolphin 2.8s ease-in-out infinite;}
+
+/* ═══════════════ EXIT ANIMATIONS ═══════════════ */
+
+/* Bird — flap wings hard and ascend */
+@keyframes exit-flap{
+  0%  {transform:translateY(0) scaleX(1) rotate(0);opacity:1;}
+  18% {transform:translateY(-22px) scaleX(.72) rotate(-10deg);opacity:1;}
+  38% {transform:translateY(-65px) scaleX(1.1) rotate(-4deg);opacity:1;}
+  60% {transform:translateY(-160px) scaleX(.7) rotate(-8deg);opacity:1;}
+  100%{transform:translateY(-820px) scaleX(.55) rotate(-14deg);opacity:0;}
+}
+/* Butterfly/insect — fluttering ascent */
+@keyframes exit-flutter{
+  0%  {transform:scale(1) scaleX(1);opacity:1;}
+  15% {transform:translateY(-20px) scaleX(.42) rotate(-8deg);}
+  30% {transform:translateY(-55px) scaleX(1) rotate(0);}
+  50% {transform:translateY(-130px) scaleX(.42) rotate(6deg);opacity:1;}
+  100%{transform:translateY(-820px) scaleX(.55) rotate(0);opacity:0;}
+}
+/* Helicopter — tilt and ascend with rotor effect */
+@keyframes exit-heli{
+  0%  {transform:translateY(0) rotate(0);opacity:1;}
+  12% {transform:translateY(-12px) rotate(-8deg);}
+  35% {transform:translateY(-60px) rotate(-5deg);opacity:1;}
+  100%{transform:translateY(-820px) rotate(-10deg);opacity:0;}
+}
+/* Rocket — straight vertical launch */
+@keyframes exit-boost{
+  0%  {transform:translateY(0) scaleY(1);opacity:1;}
+  6%  {transform:translateY(-8px) scaleY(1.08);}
+  100%{transform:translateY(-1000px) scaleY(.4);opacity:0;}
+}
+/* Plane — banking climb off-screen */
+@keyframes exit-plane{
+  0%  {transform:translateY(0) rotate(0) translateX(0);opacity:1;}
+  100%{transform:translateY(-380px) rotate(-28deg) translateX(300px);opacity:0;}
+}
+/* Generic fly up */
+@keyframes exit-fly{
+  0%  {transform:translateY(0) scale(1);opacity:1;}
+  100%{transform:translateY(-820px) scale(.2);opacity:0;}
+}
+/* Wrong swipe — shake then drop */
+@keyframes exit-wrong{
   0%,100%{transform:translateX(0);}
-  18%{transform:translateX(-14px);}
-  36%{transform:translateX(14px);}
-  54%{transform:translateX(-10px);}
-  72%{transform:translateX(10px);}
+  15%    {transform:translateX(-18px) rotate(-5deg);}
+  30%    {transform:translateX(18px) rotate(5deg);}
+  45%    {transform:translateX(-12px) rotate(-3deg);}
+  60%    {transform:translateX(12px) rotate(3deg);}
+  75%    {transform:translateX(-6px);}
+  90%    {transform:translateX(6px);}
 }
-/* New item entrance */
+/* Missed flying thing — droop and fall */
+@keyframes exit-miss{
+  0%  {transform:translateY(0) rotate(0);opacity:1;}
+  25% {transform:translateY(-14px) rotate(4deg);opacity:1;}
+  100%{transform:translateY(220px) rotate(16deg);opacity:0;}
+}
+/* Correct hold — golden shimmer pulse */
+@keyframes exit-hold{
+  0%,100%{transform:scale(1) rotate(0);}
+  25%    {transform:scale(1.1) rotate(-3deg);}
+  50%    {transform:scale(1.14) rotate(3deg);}
+  75%    {transform:scale(1.08) rotate(-1deg);}
+}
+/* Entrance spring pop-in */
 @keyframes enterAnim{
   0%  {transform:scale(.35) translateY(45px);opacity:0;filter:blur(10px);}
   65% {transform:scale(1.08) translateY(-6px);opacity:1;filter:blur(0);}
   100%{transform:scale(1) translateY(0);opacity:1;filter:blur(0);}
 }
 
-.a-fly  {animation:flyAnim .68s cubic-bezier(.22,1,.36,1) forwards!important;}
-.a-runr {animation:runRightAnim .58s ease-in forwards!important;}
-.a-runl {animation:runLeftAnim .58s ease-in forwards!important;}
-.a-dive {animation:diveAnim .68s ease-in forwards!important;}
-.a-hold {animation:holdAnim .55s ease-in-out!important;}
-.a-wrong{animation:wrongAnim .4s ease-in-out!important;}
-.a-enter{animation:enterAnim .48s cubic-bezier(.34,1.56,.64,1) forwards!important;}
+.a-exit-flap   {animation:exit-flap .82s ease-in forwards!important;}
+.a-exit-flutter{animation:exit-flutter .78s ease-in forwards!important;}
+.a-exit-heli   {animation:exit-heli .72s ease-in forwards!important;}
+.a-exit-boost  {animation:exit-boost .52s ease-in forwards!important;}
+.a-exit-plane  {animation:exit-plane .68s ease-in forwards!important;}
+.a-exit-fly    {animation:exit-fly .7s ease-in forwards!important;}
+.a-exit-wrong  {animation:exit-wrong .5s ease-in-out!important;}
+.a-exit-miss   {animation:exit-miss .62s ease-in forwards!important;}
+.a-exit-hold   {animation:exit-hold .52s ease-in-out!important;}
+.a-enter       {animation:enterAnim .48s cubic-bezier(.34,1.56,.64,1) forwards!important;}
 
-/* glow flash variants */
-.glow-good-fly   {background:radial-gradient(circle,rgba(56,189,248,.35) 0%,transparent 65%)!important;}
-.glow-good-ground{background:radial-gradient(circle,rgba(74,222,128,.3) 0%,transparent 65%)!important;}
-.glow-good-water {background:radial-gradient(circle,rgba(14,165,233,.32) 0%,transparent 65%)!important;}
-.glow-good-still {background:radial-gradient(circle,rgba(250,204,21,.32) 0%,transparent 65%)!important;}
-.glow-bad        {background:radial-gradient(circle,rgba(239,68,68,.35) 0%,transparent 65%)!important;}
+/* Glow flash variants */
+.glow-fly   {background:radial-gradient(circle,rgba(249,115,22,.35) 0%,transparent 65%)!important;}
+.glow-hold  {background:radial-gradient(circle,rgba(250,204,21,.35) 0%,transparent 65%)!important;}
+.glow-bad   {background:radial-gradient(circle,rgba(239,68,68,.38) 0%,transparent 65%)!important;}
 
 ::-webkit-scrollbar{display:none;}
 </style>
 </head>
 <body>
 
-<!-- ══ HOME ══ -->
+<!-- ══════════ HOME ══════════ -->
 <div id="s-home" class="screen on">
   <div class="logo-row">
     <span class="logo-bird">🕊️</span>
@@ -231,143 +405,170 @@ input:focus{border-color:var(--accent);}
   </div>
   <div class="subtitle">5 · STAGE · SWIPE · CHALLENGE</div>
 
-  <div class="rule-chips">
-    <div class="chip chip-fly">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="20" x2="12" y2="4"/>
-        <polyline points="5 11 12 4 19 11"/>
-      </svg>
-      Flies
-    </div>
-    <div class="chip chip-lr">
-      <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="1" y1="12" x2="27" y2="12"/>
-        <polyline points="7 6 1 12 7 18"/>
-        <polyline points="21 6 27 12 21 18"/>
-      </svg>
-      Runs
-    </div>
-    <div class="chip chip-dn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="4" x2="12" y2="20"/>
-        <polyline points="5 13 12 20 19 13"/>
-      </svg>
-      Water/<br>Under
-    </div>
-    <div class="chip chip-hold">
-      <span class="chip-hold-icon">✋</span>
-      Hold =<br>Stationary
+  <div class="rule-banner">⬆️ Swipe UP if it flies — do nothing if it doesn't</div>
+
+  <input id="in-name" type="text" placeholder="Your Name" maxlength="14"/>
+
+  <div class="timer-sel">
+    <div class="timer-label">⏱ Time per card</div>
+    <div class="timer-chips" id="tc-home">
+      <button class="tc" data-ms="1000" onclick="pickTimer(1000,'home')">1s</button>
+      <button class="tc active" data-ms="2000" onclick="pickTimer(2000,'home')">2s</button>
+      <button class="tc" data-ms="3000" onclick="pickTimer(3000,'home')">3s</button>
+      <button class="tc" data-ms="5000" onclick="pickTimer(5000,'home')">5s</button>
+      <button class="tc" data-ms="0"    onclick="pickTimer(0,'home')">∞</button>
     </div>
   </div>
 
-  <input id="in-name" type="text" placeholder="Your Name" maxlength="14"/>
   <button class="btn btn-primary" onclick="soloPlay()">▶ Play Solo</button>
   <div class="or-div">── or ──</div>
-  <button class="btn btn-gold" onclick="createRoom()">🎮 Create Multiplayer Room</button>
+  <button class="btn btn-secondary" onclick="createRoom()">🎮 Create Multiplayer</button>
   <div class="or-div">── or join ──</div>
   <input id="in-code" type="number" placeholder="4-Digit Room Code"/>
   <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
   <div class="err" id="err-txt"></div>
 </div>
 
-<!-- ══ LOBBY ══ -->
+<!-- ══════════ LOBBY ══════════ -->
 <div id="s-lobby" class="screen">
   <div style="color:var(--dim);font-size:.82rem;margin-bottom:5px;letter-spacing:.5px;">SHARE THIS CODE</div>
   <div class="room-code" id="lob-code">----</div>
-  <div style="color:var(--dim);font-size:.78rem;margin:8px 0 14px;">Players in room</div>
+  <div style="color:var(--dim);font-size:.78rem;margin:8px 0 10px;">Players in room</div>
   <div id="lob-players" style="width:100%;max-width:300px;"></div>
-  <button class="btn btn-primary" id="btn-start" style="display:none;margin-top:18px;" onclick="startGame()">🚀 Start Game</button>
+
+  <!-- Timer selector: shown to host only -->
+  <div class="timer-sel" id="tc-lobby-wrap" style="display:none;">
+    <div class="timer-label">⏱ Time per card</div>
+    <div class="timer-chips" id="tc-lobby">
+      <button class="tc" data-ms="1000" onclick="hostSetTimer(1000)">1s</button>
+      <button class="tc active" data-ms="2000" onclick="hostSetTimer(2000)">2s</button>
+      <button class="tc" data-ms="3000" onclick="hostSetTimer(3000)">3s</button>
+      <button class="tc" data-ms="5000" onclick="hostSetTimer(5000)">5s</button>
+      <button class="tc" data-ms="0"    onclick="hostSetTimer(0)">∞</button>
+    </div>
+  </div>
+  <!-- Timer display: shown to non-host -->
+  <div id="lob-timer-info" style="display:none;color:var(--dim);font-size:.85rem;font-weight:700;margin:10px 0;">
+    Timer: <span id="lob-timer-val">2s</span>
+  </div>
+
+  <button class="btn btn-primary" id="btn-start" style="display:none;margin-top:14px;" onclick="startGame()">🚀 Start Game</button>
   <div id="lob-wait" style="color:var(--dim);font-size:.88rem;margin-top:12px;">Waiting for host…</div>
 </div>
 
-<!-- ══ STAGE INTRO ══ -->
+<!-- ══════════ STAGE INTRO ══════════ -->
 <div id="s-intro" class="screen">
   <div class="si-num" id="si-num">1</div>
   <div class="si-label" id="si-label">🟢 Stage 1 – Easy</div>
-  <div class="si-desc" id="si-desc">30 items · 2.5 s each</div>
-  <div style="color:var(--accent);font-weight:700;font-size:.9rem;">Swipe ↑ ↓ ← → or Hold!</div>
-  <div id="si-sb" style="margin-top:16px;width:100%;max-width:300px;"></div>
+  <div class="si-desc" id="si-desc">30 items · 2s each</div>
+  <div style="color:var(--orange-lt);font-weight:700;font-size:.88rem;margin-top:8px;">
+    ⬆️ Swipe UP if it flies!
+  </div>
+  <div id="si-sb" style="margin-top:14px;width:100%;max-width:300px;"></div>
 </div>
 
-<!-- ══ GAME ══ -->
+<!-- ══════════ GAME ══════════ -->
 <div id="s-game" class="screen">
   <div id="sb"></div>
 
   <div id="g-meta">
     <span class="stage-chip" id="stage-chip">Stage 1</span>
     <span class="card-cnt" id="card-cnt">1/30</span>
+    <button id="btn-pause" onclick="pauseGame()">⏸</button>
   </div>
   <div id="timer-track"><div id="timer-fill"></div></div>
 
-  <!-- floating object stage -->
   <div id="g-center">
     <div id="obj-glow"></div>
-    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-      <span id="obj-reflect" aria-hidden="true">🐦</span>
-      <span id="obj-emoji">🐦</span>
+    <div id="obj-wrap">
+      <span id="obj-reflect" aria-hidden="true"></span>
+      <span id="obj-emoji"></span>
     </div>
-    <div id="obj-name">Sparrow</div>
+    <div id="obj-name"></div>
     <div id="obj-hint"></div>
     <div id="g-toast"></div>
+    <button id="btn-next-card" onclick="advanceCard()">Next →</button>
   </div>
 
-  <!-- direction pills -->
-  <div id="g-dirs">
-    <!-- UP -->
-    <div class="dpill dp-up">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="20" x2="12" y2="4"/>
-        <polyline points="5 11 12 4 19 11"/>
-      </svg>
-      Flies
-    </div>
-    <!-- LEFT-RIGHT -->
-    <div class="dpill dp-lr">
-      <svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="1" y1="12" x2="27" y2="12"/>
-        <polyline points="7 6 1 12 7 18"/>
-        <polyline points="21 6 27 12 21 18"/>
-      </svg>
-      Runs
-    </div>
-    <!-- DOWN -->
-    <div class="dpill dp-dn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
-           stroke-linecap="round" stroke-linejoin="round">
-        <line x1="12" y1="4" x2="12" y2="20"/>
-        <polyline points="5 13 12 20 19 13"/>
-      </svg>
-      Water/<br>Under
-    </div>
-    <!-- HOLD -->
-    <div class="dpill dp-hold">
-      <span class="dp-hold-icon">✋</span>
-      Still
-    </div>
+  <div id="g-swipe-hint">↑ SWIPE UP TO FLY</div>
+</div>
+
+<!-- ══════════ PAUSE OVERLAY ══════════ -->
+<div id="pause-overlay">
+  <div id="pause-modal">
+    <div class="pause-title">⏸ <span>PAUSED</span></div>
+    <button class="btn btn-primary" id="btn-resume" onclick="resumeGame()">▶ Resume</button>
+    <button class="btn btn-danger"  onclick="exitGame()">✕ Exit Game</button>
   </div>
 </div>
 
-<!-- ══ RESULTS ══ -->
+<!-- ══════════ RESULTS ══════════ -->
 <div id="s-over" class="screen">
   <div style="font-size:2.2rem;font-weight:900;margin-bottom:4px;">🏆 Final Results</div>
-  <div style="color:var(--dim);font-size:.82rem;margin-bottom:18px;">All 5 Stages Complete</div>
+  <div style="color:var(--dim);font-size:.82rem;margin-bottom:16px;">All 5 Stages Complete</div>
   <div id="over-board" style="width:100%;max-width:320px;"></div>
-  <button class="btn btn-primary" id="btn-restart" style="display:none;margin-top:22px;" onclick="restartGame()">🔄 Play Again</button>
+  <button class="btn btn-primary"   id="btn-restart" style="display:none;margin-top:20px;" onclick="restartGame()">🔄 Play Again</button>
   <button class="btn btn-secondary" style="margin-top:8px;" onclick="goHome()">🏠 Home</button>
 </div>
 
 <script>
 const socket = io();
-let isHost = false;
-let isSolo = false;
+let isHost  = false;
+let isSolo  = false;
+let homeTimerMs = 2000;
+let currentEmoji = '';
+let idleTimeout  = null;
 const AC = new (window.AudioContext || window.webkitAudioContext)();
 
-// ── SOUND ──
+// ── Emoji → idle animation type ──
+const EMOJI_ANIM = {
+  '🦅':'bird','🦆':'bird','🦉':'bird','🦜':'bird','🐓':'bird',
+  '🦢':'bird','🦩':'bird','🦚':'bird','🦃':'bird','🐦':'bird',
+  '🐧':'bird','🦤':'bird','🦇':'bird','🕊️':'bird',
+  '🦋':'butterfly','🐞':'butterfly',
+  '🐝':'insect','🪲':'insect','🦗':'insect','🦟':'insect','🪳':'insect',
+  '🐛':'insect','🕷️':'insect',
+  '🚁':'helicopter',
+  '✈️':'plane','🛩️':'plane',
+  '🚀':'rocket','🎆':'rocket','☄️':'rocket',
+  '🛸':'ufo',
+  '🎈':'balloon','🪂':'balloon',
+  '🪁':'drift','🪶':'drift','❄️':'drift','🫧':'drift','🌼':'drift',
+  '🐟':'fish-jump','🐠':'fish-jump',
+  '🐬':'dolphin',
+  '🦈':'swim','🐋':'swim','🐳':'swim','🐡':'swim','🐙':'swim',
+  '🪼':'swim','🦞':'swim','🦭':'swim','🚢':'swim','⛵':'swim','🛶':'swim',
+  '🐸':'hop','🦘':'hop','🐇':'hop','🥝':'hop','🐿️':'hop',
+  '🐕':'run','🐈':'run','🐎':'run','🦁':'run','🐅':'run',
+  '🐆':'run','🦊':'run','🐺':'run','🐘':'run','🦒':'run',
+  '🦏':'run','🦛':'run','🦍':'run','🐻':'run','🦡':'run',
+  '🦫':'run','🦔':'run','🐊':'run','🐍':'swim','🐢':'swim',
+  '🦎':'run','🦄':'run','🐉':'bird','🦀':'run','🪱':'swim',
+  '🦂':'run','🐀':'run',
+  '🚗':'run','🚆':'run','🚲':'run','🏍️':'run','🚌':'run',
+  '🏎️':'run','🚜':'run','🚑':'run','🛒':'run','🚇':'run',
+  '🌳':'sway','🌴':'sway','🌵':'sway','🌲':'sway','🌻':'sway',
+  '🎋':'sway','🌺':'sway','🌸':'sway','🌿':'sway','🌾':'sway',
+  '🪴':'sway','🍄':'sway','🪷':'sway','🪸':'sway',
+};
+
+function getIdleClass(emoji) {
+  return 'ea-' + (EMOJI_ANIM[emoji] || 'float');
+}
+
+function getExitClass(emoji) {
+  const t = EMOJI_ANIM[emoji] || 'float';
+  if (t === 'bird')       return 'a-exit-flap';
+  if (t === 'butterfly')  return 'a-exit-flutter';
+  if (t === 'insect')     return 'a-exit-flutter';
+  if (t === 'helicopter') return 'a-exit-heli';
+  if (t === 'rocket')     return 'a-exit-boost';
+  if (t === 'ufo')        return 'a-exit-boost';
+  if (t === 'plane')      return 'a-exit-plane';
+  return 'a-exit-fly';
+}
+
+// ── Sound effects ──
 function sound(t) {
   try {
     if (AC.state === 'suspended') AC.resume();
@@ -396,47 +597,79 @@ function sound(t) {
   } catch (_) {}
 }
 
-// ── SCREENS ──
+// ── Screen management ──
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
 }
 function goHome() { show('s-home'); }
 
-// ── GLOW ──
-const GLOW_NEUTRAL = 'radial-gradient(circle,rgba(56,189,248,.13) 0%,transparent 65%)';
+// ── Glow flash ──
 function flashGlow(cls) {
   const g = document.getElementById('obj-glow');
   g.classList.add(cls);
-  setTimeout(() => { g.className = ''; g.style.background = ''; }, 700);
+  setTimeout(() => { g.className = ''; }, 700);
 }
 
-// ── HOME ACTIONS ──
+// ── Timer chips ──
+function pickTimer(ms, ctx) {
+  homeTimerMs = ms;
+  document.querySelectorAll(`#tc-${ctx} .tc`).forEach(b => {
+    b.classList.toggle('active', +b.dataset.ms === ms);
+  });
+}
+function hostSetTimer(ms) {
+  pickTimer(ms, 'lobby');
+  socket.emit('setTimer', ms);
+}
+function syncLobbyChips(ms) {
+  document.querySelectorAll('#tc-lobby .tc').forEach(b => {
+    b.classList.toggle('active', +b.dataset.ms === ms);
+  });
+  document.getElementById('lob-timer-val').textContent = ms === 0 ? '∞' : (ms / 1000) + 's';
+}
+
+// ── Home actions ──
 function soloPlay() {
-  const name = document.getElementById('in-name').value || 'Player';
-  AC.resume(); isSolo = true;
-  socket.emit('createRoom', { playerName: name, solo: true });
+  const name = document.getElementById('in-name').value.trim() || 'Player';
+  AC.resume();
+  isSolo = true;
+  socket.emit('createRoom', { playerName: name, solo: true, timerMs: homeTimerMs });
 }
 function createRoom() {
-  const name = document.getElementById('in-name').value || 'Host';
-  AC.resume(); isSolo = false;
-  socket.emit('createRoom', { playerName: name, solo: false });
+  const name = document.getElementById('in-name').value.trim() || 'Host';
+  AC.resume();
+  isSolo = false;
+  socket.emit('createRoom', { playerName: name, solo: false, timerMs: homeTimerMs });
 }
 function joinRoom() {
-  const name = document.getElementById('in-name').value || 'Player';
+  const name = document.getElementById('in-name').value.trim() || 'Player';
   const code = document.getElementById('in-code').value.trim();
   if (code.length !== 4) { document.getElementById('err-txt').textContent = 'Enter a 4-digit code.'; return; }
-  AC.resume(); isSolo = false;
+  AC.resume();
+  isSolo = false;
   socket.emit('joinRoom', { roomCode: code, playerName: name });
 }
 function startGame()   { socket.emit('startGame'); }
 function restartGame() { socket.emit('restartGame'); }
+function advanceCard() { socket.emit('advanceCard'); }
 
-// ── SWIPE DETECTION ──
+// ── Pause / Resume / Exit ──
+function pauseGame()  { socket.emit('pause'); }
+function resumeGame() { socket.emit('resume'); }
+function exitGame() {
+  socket.disconnect();
+  document.getElementById('pause-overlay').style.display = 'none';
+  goHome();
+  setTimeout(() => { location.reload(); }, 400);
+}
+
+// ── Swipe detection ──
 let tx = 0, ty = 0, mx = null, my = null;
 const THRESH = 36;
 function sendSwipe(d) {
   if (!document.getElementById('s-game').classList.contains('on')) return;
+  if (document.getElementById('pause-overlay').style.display !== 'none') return;
   if (navigator.vibrate) navigator.vibrate(28);
   socket.emit('swipe', d);
 }
@@ -445,27 +678,33 @@ function evalGesture(dx, dy) {
   if (Math.abs(dx) > Math.abs(dy)) sendSwipe(dx > 0 ? 'right' : 'left');
   else sendSwipe(dy < 0 ? 'up' : 'down');
 }
-document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-document.addEventListener('touchend',   e => { evalGesture(e.changedTouches[0].clientX - tx, e.changedTouches[0].clientY - ty); }, { passive: true });
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+document.addEventListener('touchend',   e => { evalGesture(e.changedTouches[0].clientX - tx, e.changedTouches[0].clientY - ty); }, {passive:true});
 document.addEventListener('mousedown',  e => { mx = e.clientX; my = e.clientY; });
 document.addEventListener('mouseup',    e => { if (mx !== null) evalGesture(e.clientX - mx, e.clientY - my); mx = my = null; });
 document.addEventListener('keydown', e => {
-  if (e.code === 'ArrowUp')    { e.preventDefault(); sendSwipe('up'); }
-  if (e.code === 'ArrowDown')  { e.preventDefault(); sendSwipe('down'); }
-  if (e.code === 'ArrowLeft')  { e.preventDefault(); sendSwipe('left'); }
-  if (e.code === 'ArrowRight') { e.preventDefault(); sendSwipe('right'); }
+  if (e.code === 'ArrowUp') { e.preventDefault(); sendSwipe('up'); }
+  if (e.code === 'Space')   { e.preventDefault(); sendSwipe('up'); }
 });
 
-// ── SOCKET EVENTS ──
+// ── Socket events ──
 socket.on('err', msg => { document.getElementById('err-txt').textContent = msg; });
 
-socket.on('joined', ({ code, isHost: h, solo }) => {
+socket.on('joined', ({ code, isHost: h, solo, timerMs }) => {
   isHost = h; isSolo = solo;
   if (solo && h) { socket.emit('startGame'); return; }
+
   document.getElementById('lob-code').textContent = code;
+
   if (h) {
     document.getElementById('btn-start').style.display = 'block';
     document.getElementById('lob-wait').style.display = 'none';
+    document.getElementById('tc-lobby-wrap').style.display = 'block';
+    syncLobbyChips(timerMs);
+    pickTimer(timerMs, 'lobby');
+  } else {
+    document.getElementById('lob-timer-info').style.display = 'block';
+    syncLobbyChips(timerMs);
   }
   show('s-lobby');
 });
@@ -475,97 +714,120 @@ socket.on('promoted', () => {
   document.getElementById('btn-start').style.display = 'block';
   document.getElementById('btn-restart').style.display = 'block';
   document.getElementById('lob-wait').style.display = 'none';
+  document.getElementById('tc-lobby-wrap').style.display = 'block';
+  document.getElementById('lob-timer-info').style.display = 'none';
+});
+
+socket.on('timerSet', (ms) => {
+  syncLobbyChips(ms);
 });
 
 socket.on('players', players => {
   const s = [...players].sort((a, b) => b.score - a.score);
-  // lobby
-  const lp = document.getElementById('lob-players');
-  if (lp) lp.innerHTML = s.map(p => `<div class="lob-player">👤 ${esc(p.name)}</div>`).join('');
-  // scoreboard
+  document.getElementById('lob-players').innerHTML = s.map(p =>
+    `<div class="lob-player">👤 ${esc(p.name)}</div>`
+  ).join('');
   document.getElementById('sb').innerHTML = s.map((p, i) =>
     `<div class="sp${i===0&&p.score>0?' crown':''}">${i===0&&p.score>0?'👑 ':''}${esc(p.name)} <span class="sp-sc">${p.score}</span></div>`
   ).join('');
-  // intro scoreboard
-  const ib = document.getElementById('si-sb');
-  if (ib) ib.innerHTML = s.map((p, i) =>
-    `<div class="lob-player">${i===0?'👑':'👤'} ${esc(p.name)} — <span style="color:var(--accent)">${p.score}</span></div>`
+  document.getElementById('si-sb').innerHTML = s.map((p, i) =>
+    `<div class="lob-player">${i===0?'👑':'👤'} ${esc(p.name)} — <span style="color:var(--orange-lt)">${p.score}</span></div>`
   ).join('');
 });
 
 socket.on('stageIntro', ({ stage, label, total, duration }) => {
-  document.getElementById('si-num').textContent  = stage;
+  document.getElementById('si-num').textContent   = stage;
   document.getElementById('si-label').textContent = label;
-  document.getElementById('si-desc').textContent  = `${total} items · ${(duration/1000).toFixed(1)} s each`;
+  const dur = duration === 0 ? 'Unlimited' : (duration / 1000).toFixed(1) + 's';
+  document.getElementById('si-desc').textContent  = `${total} items · ${dur} each`;
   show('s-intro');
 });
 
 socket.on('card', ({ index, total, stage, duration, item }) => {
   show('s-game');
+
   document.getElementById('stage-chip').textContent = `Stage ${stage}`;
   document.getElementById('card-cnt').textContent   = `${index}/${total}`;
   document.getElementById('g-toast').textContent    = '';
   document.getElementById('g-toast').style.color    = '';
   document.getElementById('obj-hint').textContent   = '';
 
+  const unlimited = duration === 0;
+  document.getElementById('timer-track').style.visibility = unlimited ? 'hidden' : 'visible';
+  const showNext = unlimited && (isHost || isSolo);
+  document.getElementById('btn-next-card').style.display = showNext ? 'inline-block' : 'none';
+
+  if (!unlimited) {
+    const fill = document.getElementById('timer-fill');
+    fill.style.transition = 'none';
+    fill.style.transform  = 'scaleX(1)';
+    void fill.offsetWidth;
+    fill.style.transition = `transform ${duration}ms linear`;
+    fill.style.transform  = 'scaleX(0)';
+  }
+
+  currentEmoji = item.emoji;
   const emo = document.getElementById('obj-emoji');
   const ref = document.getElementById('obj-reflect');
 
-  // Reset any running animation cleanly
+  clearTimeout(idleTimeout);
   emo.className = '';
-  void emo.offsetWidth; // force reflow
+  void emo.offsetWidth;
   emo.textContent = item.emoji;
   ref.textContent = item.emoji;
   document.getElementById('obj-name').textContent = item.name;
 
-  // Entrance animation
   emo.classList.add('a-enter');
-
-  // Reset glow
   document.getElementById('obj-glow').className = '';
 
-  // Timer bar
-  const fill = document.getElementById('timer-fill');
-  fill.style.transition = 'none';
-  fill.style.transform  = 'scaleX(1)';
-  void fill.offsetWidth;
-  fill.style.transition = `transform ${duration}ms linear`;
-  fill.style.transform  = 'scaleX(0)';
+  idleTimeout = setTimeout(() => {
+    if (emo.classList.contains('a-enter')) {
+      emo.classList.remove('a-enter');
+      emo.classList.add(getIdleClass(item.emoji));
+    }
+  }, 500);
 });
 
-socket.on('result', ({ correct, reason, anim, dir, hint }) => {
-  const emo   = document.getElementById('obj-emoji');
-  const toast = document.getElementById('g-toast');
+socket.on('result', ({ correct, reason, exitAnim, hint }) => {
+  clearTimeout(idleTimeout);
+  const emo = document.getElementById('obj-emoji');
   emo.className = '';
   void emo.offsetWidth;
 
-  if (correct) {
-    sound(anim === 'stationary' ? 'hold' : 'good');
-    toast.style.color = 'var(--good)';
-    if (anim === 'fly-up') {
-      emo.classList.add('a-fly');
-      flashGlow('glow-good-fly');
-    } else if (anim === 'run') {
-      emo.classList.add(dir === 'left' ? 'a-runl' : 'a-runr');
-      flashGlow('glow-good-ground');
-    } else if (anim === 'dive') {
-      emo.classList.add('a-dive');
-      flashGlow('glow-good-water');
-    } else if (anim === 'stationary') {
-      emo.classList.add('a-hold');
-      flashGlow('glow-good-still');
-    }
-  } else {
-    sound('bad');
-    toast.style.color = 'var(--bad)';
-    emo.classList.add('a-wrong');
+  if (exitAnim === 'fly') {
+    emo.classList.add(getExitClass(currentEmoji));
+    flashGlow('glow-fly');
+    sound('good');
+  } else if (exitAnim === 'hold') {
+    emo.classList.add('a-exit-hold');
+    flashGlow('glow-hold');
+    sound('hold');
+  } else if (exitAnim === 'miss') {
+    emo.classList.add('a-exit-miss');
     flashGlow('glow-bad');
+    sound('bad');
+  } else {
+    emo.classList.add('a-exit-wrong');
+    flashGlow('glow-bad');
+    sound('bad');
     if (hint) setTimeout(() => { document.getElementById('obj-hint').textContent = '💡 ' + hint; }, 180);
   }
+
+  const toast = document.getElementById('g-toast');
+  toast.style.color = correct ? 'var(--good)' : 'var(--bad)';
   toast.textContent = reason;
 });
 
+socket.on('paused', () => {
+  document.getElementById('pause-overlay').style.display = 'flex';
+  document.getElementById('btn-resume').style.display = (isHost || isSolo) ? 'block' : 'none';
+});
+socket.on('resumed', () => {
+  document.getElementById('pause-overlay').style.display = 'none';
+});
+
 socket.on('gameOver', players => {
+  document.getElementById('pause-overlay').style.display = 'none';
   document.getElementById('sb').innerHTML = '';
   const s = [...players].sort((a, b) => b.score - a.score);
   const m = ['🥇','🥈','🥉'];
@@ -575,7 +837,7 @@ socket.on('gameOver', players => {
       <span class="r-score">${p.score} pts</span>
     </div>`
   ).join('');
-  if (isHost) document.getElementById('btn-restart').style.display = 'block';
+  if (isHost || isSolo) document.getElementById('btn-restart').style.display = 'block';
   show('s-over');
 });
 
