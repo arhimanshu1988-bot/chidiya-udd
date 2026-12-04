@@ -716,7 +716,7 @@ let tx = 0, ty = 0, mx = null, my = null;
 const THRESH = 36;
 function sendSwipe(d) {
   if (!document.getElementById('s-game').classList.contains('on')) return;
-  if (document.getElementById('pause-overlay').style.display !== 'none') return;
+  if (document.getElementById('pause-overlay').style.display === 'flex') return;
   if (navigator.vibrate) navigator.vibrate(28);
   socket.emit('swipe', d);
 }
@@ -730,8 +730,11 @@ document.addEventListener('touchend',   e => { evalGesture(e.changedTouches[0].c
 document.addEventListener('mousedown',  e => { mx = e.clientX; my = e.clientY; });
 document.addEventListener('mouseup',    e => { if (mx !== null) evalGesture(e.clientX - mx, e.clientY - my); mx = my = null; });
 document.addEventListener('keydown', e => {
-  if (e.code === 'ArrowUp') { e.preventDefault(); sendSwipe('up'); }
-  if (e.code === 'Space')   { e.preventDefault(); sendSwipe('up'); }
+  if (e.code === 'ArrowUp')    { e.preventDefault(); sendSwipe('up'); }
+  if (e.code === 'ArrowLeft')  { e.preventDefault(); sendSwipe('left'); }
+  if (e.code === 'ArrowRight') { e.preventDefault(); sendSwipe('right'); }
+  if (e.code === 'ArrowDown')  { e.preventDefault(); sendSwipe('down'); }
+  if (e.code === 'Space')      { e.preventDefault(); sendSwipe('up'); }
 });
 
 // ── Socket events ──
