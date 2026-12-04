@@ -576,6 +576,136 @@ input::placeholder{color:#c0a080;}
 .glow-bad  { background:radial-gradient(circle,rgba(220,60,60,.52)  0%,transparent 65%)!important; }
 
 ::-webkit-scrollbar{display:none;}
+
+/* ═══════════════ ONBOARDING ═══════════════ */
+#s-onboard{
+  padding:0;justify-content:flex-start;overflow:hidden;
+  background:radial-gradient(ellipse 100% 80% at 50% 0%,#2e1a08,#1a0e04);
+  transition:background .5s ease;
+}
+#s-onboard.env-sky{
+  background:
+    radial-gradient(ellipse 320px 90px at 22% 22%,rgba(255,255,255,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 220px 65px at 72% 16%,rgba(255,255,255,.13) 0%,transparent 60%),
+    linear-gradient(180deg,#28527a 0%,#4a7ea8 28%,#7aaccc 54%,#b8d8ea 78%,#ddeef8 100%);
+}
+#s-onboard.env-ground{
+  background:
+    linear-gradient(180deg,transparent 54%,rgba(34,78,16,.98) 55%,#3a7828 68%,#2e6018 86%,#1e4010 100%),
+    linear-gradient(180deg,#1a3860 0%,#346890 34%,#6898b8 54%,#9ec4d8 100%);
+}
+#s-onboard.env-water{
+  background:
+    radial-gradient(ellipse 100% 24px at 50% 28%,rgba(80,190,210,.18) 0%,transparent 100%),
+    linear-gradient(180deg,#1c4a6e 0%,#0e3450 20%,#082438 50%,#040e18 100%);
+}
+
+#ob-topbar{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 0;flex-shrink:0;position:relative;z-index:10;
+}
+#ob-dots{display:flex;gap:8px;align-items:center;}
+.ob-dot{
+  width:28px;height:6px;border-radius:3px;
+  background:rgba(255,255,255,.22);
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);
+}
+.ob-dot.active{background:rgba(255,255,255,.9);width:48px;}
+#ob-skip-btn{
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:5px 14px;font-size:.74rem;font-weight:800;
+  color:rgba(255,255,255,.55);cursor:pointer;backdrop-filter:blur(4px);
+}
+
+#ob-emoji-wrap{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:0 16px;min-height:0;
+}
+#ob-emoji{
+  font-size:clamp(7rem,38vw,16rem);line-height:1;display:inline-block;
+  filter:drop-shadow(0 16px 36px rgba(0,0,0,.7)) drop-shadow(0 4px 8px rgba(0,0,0,.5));
+}
+
+#ob-panel{
+  width:100%;background:rgba(0,0,0,.55);backdrop-filter:blur(18px);
+  border-top:1px solid rgba(255,255,255,.1);
+  padding:16px 20px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  flex-shrink:0;position:relative;z-index:10;
+}
+#ob-title{
+  font-size:2rem;font-weight:900;letter-spacing:.5px;
+  color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5);text-align:center;
+}
+#ob-desc{
+  font-size:.86rem;color:rgba(255,230,200,.7);font-weight:700;
+  text-align:center;margin-bottom:2px;
+}
+
+/* Gesture demo track */
+#ob-gesture{
+  position:relative;width:220px;height:90px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:50px;overflow:hidden;margin:4px 0;
+}
+#ob-finger{
+  position:absolute;width:52px;height:52px;border-radius:50%;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 0 20px rgba(255,255,255,.7),0 0 40px rgba(240,144,96,.5);
+}
+
+/* Finger starting positions per gesture direction */
+.og-up   #ob-finger{left:50%;margin-left:-26px;bottom:10px;top:auto;}
+.og-down #ob-finger{left:50%;margin-left:-26px;top:10px;}
+.og-lr   #ob-finger{top:50%;margin-top:-26px;left:10px;}
+.og-hold #ob-finger{left:50%;margin-left:-26px;top:50%;margin-top:-26px;}
+
+/* Gesture keyframes */
+@keyframes ob-g-up{
+  0%  {transform:translateY(0);opacity:0;}
+  10% {opacity:1;}
+  80% {transform:translateY(-58px);opacity:.9;}
+  100%{transform:translateY(-68px);opacity:0;}
+}
+@keyframes ob-g-down{
+  0%  {transform:translateY(0);opacity:0;}
+  10% {opacity:1;}
+  80% {transform:translateY(58px);opacity:.9;}
+  100%{transform:translateY(68px);opacity:0;}
+}
+@keyframes ob-g-lr{
+  /* Right sweep */
+  0%  {transform:translateX(0);opacity:0;}
+  8%  {opacity:1;}
+  40% {transform:translateX(150px);opacity:1;}
+  48% {transform:translateX(158px);opacity:0;}
+  /* Left sweep */
+  52% {transform:translateX(150px);opacity:0;}
+  60% {transform:translateX(150px);opacity:1;}
+  92% {transform:translateX(0);opacity:1;}
+  100%{transform:translateX(-8px);opacity:0;}
+}
+@keyframes ob-g-hold{
+  0%,100%{transform:scale(1);opacity:.65;}
+  50%    {transform:scale(1.3);opacity:1;}
+}
+.og-up  #ob-finger{animation:ob-g-up   1.6s ease-in-out infinite;}
+.og-down #ob-finger{animation:ob-g-down 1.6s ease-in-out infinite;}
+.og-lr  #ob-finger{animation:ob-g-lr   2.2s ease-in-out infinite;}
+.og-hold #ob-finger{animation:ob-g-hold 1.5s ease-in-out infinite;}
+
+#ob-label{
+  font-size:1.3rem;font-weight:900;letter-spacing:.5px;text-align:center;
+  color:#fff;text-shadow:0 0 16px rgba(255,255,255,.4);
+}
+#ob-next-btn{
+  background:linear-gradient(170deg,#f08848,#d06030);
+  color:#fff;border:none;font-size:1rem;font-weight:900;
+  padding:14px 36px;border-radius:50px;cursor:pointer;
+  box-shadow:0 5px 0 #8a3010,0 8px 20px rgba(0,0,0,.2);
+  margin-top:4px;letter-spacing:.4px;width:100%;max-width:280px;
+}
+#ob-next-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a3010;}
 </style>
 </head>
 <body>
@@ -610,6 +740,33 @@ input::placeholder{color:#c0a080;}
   <input id="in-code" type="number" placeholder="4-Digit Room Code"/>
   <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
   <div class="err" id="err-txt"></div>
+</div>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="s-onboard" class="screen">
+  <div id="ob-topbar">
+    <div id="ob-dots">
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+      <div class="ob-dot"></div>
+    </div>
+    <button id="ob-skip-btn" onclick="obSkip()">Skip</button>
+  </div>
+
+  <div id="ob-emoji-wrap">
+    <span id="ob-emoji">🦅</span>
+  </div>
+
+  <div id="ob-panel">
+    <div id="ob-title">It FLIES!</div>
+    <div id="ob-desc">Birds, planes, insects — anything that soars up</div>
+    <div id="ob-gesture" class="og-up">
+      <div id="ob-finger"></div>
+    </div>
+    <div id="ob-label">↑ &nbsp; SWIPE UP</div>
+    <button id="ob-next-btn" onclick="obNext()">Got it! →</button>
+  </div>
 </div>
 
 <!-- ══════════ LOBBY ══════════ -->
@@ -708,6 +865,68 @@ let currentEmoji = '';
 let idleTimeout  = null;
 let lastSwipeDir = 'right'; // track most recent swipe for direction-aware gallop
 const AC = new (window.AudioContext || window.webkitAudioContext)();
+
+// ── Onboarding slides ──
+const OB_SLIDES = [
+  { emoji:'🦅', anim:'ea-bird',       bg:'env-sky',
+    title:'It FLIES!',    desc:'Birds, planes, insects — anything that soars up',
+    gesture:'up',   label:'↑  SWIPE UP',                  accent:'rgba(240,144,80,.95)' },
+  { emoji:'🐎', anim:'ea-horse',      bg:'env-ground',
+    title:'It RUNS!',     desc:'Animals and vehicles that move on the ground',
+    gesture:'lr',   label:'←  SWIPE LEFT  or  RIGHT  →',  accent:'rgba(96,192,240,.95)' },
+  { emoji:'🐠', anim:'ea-fish-jump',  bg:'env-water',
+    title:'It SWIMS!',    desc:'Sea creatures and anything underwater',
+    gesture:'down', label:'↓  SWIPE DOWN',                 accent:'rgba(64,210,218,.95)' },
+  { emoji:'🌳', anim:'ea-sway',       bg:'',
+    title:"It's STILL!",  desc:"Plants, rocks, still things — just hold, don't swipe!",
+    gesture:'hold', label:"✋  DON'T SWIPE",                accent:'rgba(212,160,32,.95)' },
+];
+let obIdx = 0, obAction = null;
+
+function showOnboarding(action) {
+  obAction = action;
+  if (sessionStorage.getItem('ob_seen')) { action(); return; }
+  obIdx = 0;
+  renderOb(0);
+  show('s-onboard');
+}
+function renderOb(i) {
+  const s = OB_SLIDES[i];
+  const scr = document.getElementById('s-onboard');
+  scr.classList.remove('env-sky','env-ground','env-water');
+  if (s.bg) scr.classList.add(s.bg);
+  const emo = document.getElementById('ob-emoji');
+  emo.textContent = s.emoji;
+  emo.className = '';
+  void emo.offsetWidth;
+  emo.className = s.anim;
+  document.getElementById('ob-title').textContent = s.title;
+  document.getElementById('ob-desc').textContent  = s.desc;
+  const lbl = document.getElementById('ob-label');
+  lbl.textContent = s.label;
+  lbl.style.color = s.accent;
+  lbl.style.textShadow = `0 0 20px ${s.accent}`;
+  const g = document.getElementById('ob-gesture');
+  g.className = '';
+  void g.offsetWidth;
+  g.classList.add('og-' + s.gesture);
+  document.getElementById('ob-finger').style.boxShadow =
+    `0 0 20px rgba(255,255,255,.75), 0 0 44px ${s.accent}`;
+  document.querySelectorAll('.ob-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === i);
+  });
+  document.getElementById('ob-next-btn').textContent =
+    i === OB_SLIDES.length - 1 ? "Let's Play! 🚀" : 'Got it! →';
+}
+function obNext() {
+  if (obIdx < OB_SLIDES.length - 1) { obIdx++; renderOb(obIdx); }
+  else obDone();
+}
+function obSkip() { obDone(); }
+function obDone() {
+  sessionStorage.setItem('ob_seen', '1');
+  if (obAction) obAction();
+}
 
 // ── Emoji → visual animation type (client only, doesn't affect game logic) ──
 const EMOJI_ANIM = {
@@ -848,13 +1067,13 @@ function soloPlay() {
   const name = document.getElementById('in-name').value.trim() || 'Player';
   AC.resume();
   isSolo = true;
-  socket.emit('createRoom', { playerName: name, solo: true, timerMs: homeTimerMs });
+  showOnboarding(() => socket.emit('createRoom', { playerName: name, solo: true, timerMs: homeTimerMs }));
 }
 function createRoom() {
   const name = document.getElementById('in-name').value.trim() || 'Host';
   AC.resume();
   isSolo = false;
-  socket.emit('createRoom', { playerName: name, solo: false, timerMs: homeTimerMs });
+  showOnboarding(() => socket.emit('createRoom', { playerName: name, solo: false, timerMs: homeTimerMs }));
 }
 function joinRoom() {
   const name = document.getElementById('in-name').value.trim() || 'Player';
@@ -862,7 +1081,7 @@ function joinRoom() {
   if (code.length !== 4) { document.getElementById('err-txt').textContent = 'Enter a 4-digit code.'; return; }
   AC.resume();
   isSolo = false;
-  socket.emit('joinRoom', { roomCode: code, playerName: name });
+  showOnboarding(() => socket.emit('joinRoom', { roomCode: code, playerName: name }));
 }
 function startGame()   { socket.emit('startGame'); }
 function restartGame() { socket.emit('restartGame'); }
