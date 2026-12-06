@@ -749,12 +749,14 @@ input::placeholder{color:#c0a080;}
     </div>
   </div>
 
-  <button class="btn btn-primary" onclick="soloPlay()">▶ Play Solo</button>
-  <div class="or-div">── or ──</div>
-  <button class="btn btn-secondary" onclick="createRoom()">🎮 Create Multiplayer</button>
-  <div class="or-div">── or join ──</div>
-  <input id="in-code" type="number" placeholder="4-Digit Room Code"/>
-  <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+  <button class="btn btn-primary" onclick="soloPlay()">▶ Play</button>
+  <button class="btn btn-secondary" onclick="toggleMulti()">👥 Multiplayer</button>
+  <div id="multi-panel" style="display:none;width:100%;max-width:300px;margin-top:4px;">
+    <button class="btn btn-secondary" onclick="createRoom()" style="width:100%;margin-bottom:4px;">🎮 Create Room</button>
+    <div class="or-div">── or join ──</div>
+    <input id="in-code" type="number" placeholder="4-Digit Room Code"/>
+    <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+  </div>
   <div class="err" id="err-txt"></div>
 </div>
 
@@ -1054,7 +1056,10 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
 }
-function goHome() { show('s-home'); }
+function goHome() {
+  document.getElementById('multi-panel').style.display = 'none';
+  show('s-home');
+}
 
 function flashGlow(cls) {
   const g = document.getElementById('obj-glow');
@@ -1079,6 +1084,10 @@ function syncLobbyChips(ms) {
   document.getElementById('lob-timer-val').textContent = ms === 0 ? '∞' : (ms / 1000) + 's';
 }
 
+function toggleMulti() {
+  const p = document.getElementById('multi-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
 function soloPlay() {
   const name = document.getElementById('in-name').value.trim() || 'Player';
   AC.resume();
