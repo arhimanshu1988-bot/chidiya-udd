@@ -732,30 +732,35 @@ input::placeholder{color:#c0a080;}
     <span class="logo-bird">🕊️</span>
     <span class="game-title">Chidiya Udd</span>
   </div>
-  <div class="subtitle">5 · STAGE · SWIPE · CHALLENGE</div>
-
-  <div class="rule-banner">↑ Flies &nbsp; ↔ Runs &nbsp; ↓ Water/Under &nbsp; ✋ Still</div>
 
   <input id="in-name" type="text" placeholder="Your Name" maxlength="14"/>
 
   <div class="timer-sel">
-    <div class="timer-label">⏱ Time per card</div>
+    <div class="timer-label">Difficulty</div>
     <div class="timer-chips" id="tc-home">
-      <button class="tc" data-ms="1000" onclick="pickTimer(1000,'home')">1s</button>
-      <button class="tc active" data-ms="2000" onclick="pickTimer(2000,'home')">2s</button>
-      <button class="tc" data-ms="3000" onclick="pickTimer(3000,'home')">3s</button>
-      <button class="tc" data-ms="5000" onclick="pickTimer(5000,'home')">5s</button>
-      <button class="tc" data-ms="0"    onclick="pickTimer(0,'home')">∞</button>
+      <button class="tc" data-ms="3000" onclick="pickTimer(3000,'home')">Easy</button>
+      <button class="tc active" data-ms="2000" onclick="pickTimer(2000,'home')">Medium</button>
+      <button class="tc" data-ms="1000" onclick="pickTimer(1000,'home')">Hard</button>
     </div>
   </div>
 
-  <button class="btn btn-primary" onclick="soloPlay()">▶ Play</button>
-  <button class="btn btn-secondary" onclick="toggleMulti()">👥 Multiplayer</button>
-  <div id="multi-panel" style="display:none;width:100%;max-width:300px;margin-top:4px;">
-    <button class="btn btn-secondary" onclick="createRoom()" style="width:100%;margin-bottom:4px;">🎮 Create Room</button>
-    <div class="or-div">── or join ──</div>
-    <input id="in-code" type="number" placeholder="4-Digit Room Code"/>
-    <button class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+  <div class="timer-sel">
+    <div class="timer-label">Game Mode</div>
+    <div class="timer-chips" id="tc-mode">
+      <button class="tc active" onclick="pickMode('fun')">Fun</button>
+      <button class="tc" onclick="pickMode('rage')">Rage</button>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="soloPlay()">Start Game</button>
+
+  <div class="or-div">── or ──</div>
+  <div class="timer-label" style="margin-bottom:6px;">Play with friends</div>
+  <button class="btn btn-secondary" onclick="createRoom()">Create Room</button>
+  <div class="or-div">── or ──</div>
+  <div style="display:flex;gap:8px;width:100%;max-width:300px;">
+    <input id="in-code" type="number" placeholder="Code" style="flex:1;min-width:0;"/>
+    <button class="btn btn-secondary" onclick="joinRoom()" style="flex:2;">Join</button>
   </div>
   <div class="err" id="err-txt"></div>
 </div>
@@ -879,6 +884,7 @@ const socket = io();
 let isHost  = false;
 let isSolo  = false;
 let homeTimerMs = 2000;
+let rageMode = false;
 let currentEmoji = '';
 let idleTimeout  = null;
 let lastSwipeDir = 'right'; // track most recent swipe for direction-aware gallop
@@ -1057,7 +1063,6 @@ function show(id) {
   document.getElementById(id).classList.add('on');
 }
 function goHome() {
-  document.getElementById('multi-panel').style.display = 'none';
   show('s-home');
 }
 
@@ -1073,6 +1078,12 @@ function pickTimer(ms, ctx) {
     b.classList.toggle('active', +b.dataset.ms === ms);
   });
 }
+function pickMode(mode) {
+  rageMode = (mode === 'rage');
+  document.querySelectorAll('#tc-mode .tc').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase() === mode);
+  });
+}
 function hostSetTimer(ms) {
   pickTimer(ms, 'lobby');
   socket.emit('setTimer', ms);
@@ -1084,10 +1095,6 @@ function syncLobbyChips(ms) {
   document.getElementById('lob-timer-val').textContent = ms === 0 ? '∞' : (ms / 1000) + 's';
 }
 
-function toggleMulti() {
-  const p = document.getElementById('multi-panel');
-  p.style.display = p.style.display === 'none' ? 'block' : 'none';
-}
 function soloPlay() {
   const name = document.getElementById('in-name').value.trim() || 'Player';
   AC.resume();
@@ -1255,6 +1262,7 @@ socket.on('card', ({ index, total, stage, duration, item }) => {
 });
 
 socket.on('result', ({ correct, reason, exitAnim, hint, correctDir }) => {
+  if (!correct && rageMode) { exitGame(); return; }
   clearTimeout(idleTimeout);
   const emo = document.getElementById('obj-emoji');
   emo.className = '';
