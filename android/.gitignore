@@ -11,3 +11,4 @@ local.properties
 key.properties
 *.keystore
 *.jks
+android/app/build/

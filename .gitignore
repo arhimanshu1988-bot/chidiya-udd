@@ -5,3 +5,4 @@ node_modules/
 # Signing
 release.keystore
 android/key.properties
+android/gradlew.bat

@@ -23,7 +23,7 @@ android {
                 keyProps.load(new FileInputStream(keyPropsFile))
                 keyAlias     keyProps['keyAlias']
                 keyPassword  keyProps['keyPassword']
-                storeFile    file(keyProps['storeFile'])
+                storeFile    rootProject.file(keyProps['storeFile'])
                 storePassword keyProps['storePassword']
             }
         }
