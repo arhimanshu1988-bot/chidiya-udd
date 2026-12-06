@@ -3,10 +3,26 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#e07038"/>
+<meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ChidiyaUdd"/>
+<meta name="description" content="5-stage swipe challenge — fly, run, swim or stay still! Play solo or with friends."/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"/>
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png"/>
 <title>Chidiya Udd 🕊️</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <script src="/socket.io/socket.io.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
 <style>
 /* ═══════════════ VARIABLES & RESET ═══════════════ */
 :root{
@@ -1301,6 +1317,21 @@ socket.on('gameOver', players => {
 function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+
+// Android back-button: push a history state so the system back
+// returns to the home screen instead of exiting the app.
+(function setupAndroidBack() {
+  history.pushState({ page: 'app' }, '');
+  window.addEventListener('popstate', () => {
+    const active = document.querySelector('.screen.on');
+    if (active && active.id !== 's-home') {
+      goHome();
+      history.pushState({ page: 'app' }, '');
+    } else {
+      history.back();
+    }
+  });
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+# Signing configuration - copy this to key.properties and fill in your values
+# DO NOT commit key.properties to git (it's in .gitignore)
+
+# Path to your keystore file (relative to android/ directory)
+storeFile=../release.keystore
+
+# Passwords and alias set when you created the keystore
+storePassword=REPLACE_WITH_YOUR_STORE_PASSWORD
+keyAlias=REPLACE_WITH_YOUR_KEY_ALIAS
+keyPassword=REPLACE_WITH_YOUR_KEY_PASSWORD

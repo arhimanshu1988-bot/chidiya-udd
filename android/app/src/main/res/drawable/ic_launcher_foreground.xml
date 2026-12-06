@@ -1,0 +1,35 @@
+<!-- Foreground layer for adaptive icon (Android 8+)
+     Safe zone: content must stay inside the central 72dp of the 108dp canvas.
+     Offset = (108-72)/2 = 18dp on each side. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+  <!-- Left wing -->
+  <path
+      android:fillColor="#FFEEDD"
+      android:pathData="M 54,55 L 27,36 L 24,45 L 42,58 Z"/>
+
+  <!-- Right wing (mirror) -->
+  <path
+      android:fillColor="#FFEEDD"
+      android:pathData="M 54,55 L 81,36 L 84,45 L 66,58 Z"/>
+
+  <!-- Body (approximate ellipse) -->
+  <path
+      android:fillColor="#FFEEDD"
+      android:pathData="M 49,55 a 5,6 0 1,0 10,0 a 5,6 0 1,0 -10,0 Z"/>
+
+  <!-- Head -->
+  <path
+      android:fillColor="#FFEEDD"
+      android:pathData="M 51,48 a 3,3 0 1,0 6,0 a 3,3 0 1,0 -6,0 Z"/>
+
+  <!-- Tail -->
+  <path
+      android:fillColor="#FFEEDD"
+      android:pathData="M 50,61 L 58,61 L 56,71 L 52,71 Z"/>
+
+</vector>

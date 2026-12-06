@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Chidiya Udd</string>
+    <string name="app_url">https://chidiya-udd.onrender.com</string>
+    <string name="file_provider_authority">com.chidiyaudd.app.fileprovider</string>
+</resources>

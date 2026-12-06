@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.chidiyaudd.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.chidiyaudd.app'
+        minSdk 21          // Android 5.0 Lollipop
+        targetSdk 34       // Android 14 (required for new Play Store apps)
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    // Load signing config from key.properties (create from key.properties.example)
+    signingConfigs {
+        release {
+            def keyPropsFile = project.rootProject.file('key.properties')
+            if (keyPropsFile.exists()) {
+                def keyProps = new Properties()
+                keyProps.load(new FileInputStream(keyPropsFile))
+                keyAlias     keyProps['keyAlias']
+                keyPassword  keyProps['keyPassword']
+                storeFile    file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Required for Play Store: produce AAB (Android App Bundle)
+    bundle {
+        language { enableSplit = true }
+        density  { enableSplit = true }
+        abi      { enableSplit = true }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
